@@ -1,0 +1,33 @@
+# Fabrique l'installateur Windows et le publie dans les Releases GitHub.
+# Se lance quand on pousse une étiquette de version (ex. v0.1.0) ou à la main (onglet Actions).
+name: Installateur Windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests du moteur (données du dépôt)
+        run: npm test
+      - name: Données du jeu à jour
+        run: npx tsx scripts/fetch-data.ts
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - run: npm run build
+      - name: Installateur + publication
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

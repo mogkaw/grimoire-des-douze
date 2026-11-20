@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2440"/>
+      <stop offset="1" stop-color="#0e1222"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a4f2a"/>
+      <stop offset="1" stop-color="#5b3018"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf3df"/>
+      <stop offset="1" stop-color="#e8d6ae"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d77a"/>
+      <stop offset="1" stop-color="#b9862f"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#b8ffd9"/>
+      <stop offset="0.45" stop-color="#2fd38a"/>
+      <stop offset="1" stop-color="#0b6b4a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7fd7ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7fd7ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="none" stroke="#3a4570" stroke-width="6"/>
+  <circle cx="256" cy="210" r="170" fill="url(#glow)"/>
+  <!-- couverture -->
+  <path d="M60 196 Q160 168 256 206 Q352 168 452 196 L452 392 Q352 366 256 404 Q160 366 60 392 Z" fill="url(#cover)" stroke="#3a1c0c" stroke-width="6" stroke-linejoin="round"/>
+  <!-- pages gauche et droite -->
+  <path d="M82 182 Q170 150 250 190 L250 380 Q170 344 82 372 Z" fill="url(#page)" stroke="#b49a6a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M430 182 Q342 150 262 190 L262 380 Q342 344 430 372 Z" fill="url(#page)" stroke="#b49a6a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- lignes d'écriture -->
+  <g stroke="#c9b083" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M110 214 Q165 196 222 220"/>
+    <path d="M110 244 Q165 226 222 250"/>
+    <path d="M110 274 Q165 256 222 280"/>
+    <path d="M110 304 Q165 286 222 310"/>
+    <path d="M290 220 Q347 196 402 214"/>
+    <path d="M290 250 Q347 226 402 244"/>
+    <path d="M290 280 Q347 256 402 274"/>
+    <path d="M290 310 Q347 286 402 304"/>
+  </g>
+  <!-- tranche et ferrures dorées -->
+  <path d="M250 190 Q256 196 262 190 L262 380 Q256 386 250 380 Z" fill="#7a5a2a"/>
+  <path d="M60 352 L60 392 Q100 381 140 377 L120 360 Z" fill="url(#gold)" stroke="#6b4a16" stroke-width="3"/>
+  <path d="M452 352 L452 392 Q412 381 372 377 L392 360 Z" fill="url(#gold)" stroke="#6b4a16" stroke-width="3"/>
+  <!-- emblème : losange doré + gemme -->
+  <g transform="translate(256 118)">
+    <path d="M0 -62 L50 0 L0 62 L-50 0 Z" fill="url(#gold)" stroke="#6b4a16" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M0 -40 L31 0 L0 40 L-31 0 Z" fill="url(#gem)" stroke="#0a4d36" stroke-width="3"/>
+    <path d="M-10 -18 L0 -30 L8 -16 Z" fill="#ffffff" opacity="0.8"/>
+  </g>
+  <!-- étincelles -->
+  <g fill="#ffe9a8">
+    <path d="M110 110 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6 z"/>
+    <path d="M404 96 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5 z"/>
+    <path d="M412 168 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+  </g>
+</svg>

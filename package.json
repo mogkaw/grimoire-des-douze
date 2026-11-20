@@ -1,0 +1,81 @@
+{
+  "name": "grimoire-des-douze",
+  "productName": "Le Grimoire des Douze",
+  "version": "0.1.0",
+  "description": "Le Grimoire des Douze — assistant de combat et d'optimisation pour Dofus 3 (outil indépendant, non affilié à Ankama).",
+  "author": "John Nkonda (Mogkaw)",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build",
+    "build:preview": "vite build --mode preview",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build": "npm run build:web && npm run build:electron",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "data": "tsx scripts/build-data.ts",
+    "test": "vitest run tests/engine.test.ts",
+    "typecheck": "tsc --noEmit",
+    "data:latest": "tsx scripts/fetch-data.ts"
+  },
+  "build": {
+    "appId": "fr.mogkaw.grimoiredesdouze",
+    "productName": "Le Grimoire des Douze",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "data/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Grimoire-des-Douze-Setup-${version}.${ext}",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Le Grimoire des Douze"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mogkaw",
+        "repo": "grimoire-des-douze",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^2.1.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mogkaw/grimoire-des-douze.git"
+  },
+  "homepage": "https://github.com/mogkaw/grimoire-des-douze"
+}
