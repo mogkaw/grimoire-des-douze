@@ -1,0 +1,77 @@
+# Chaque jour : une nouvelle version du jeu est-elle sortie ? Si oui, construit la base compacte,
+# lance les tests, puis la publie dans la release « donnees ». L'appli ne télécharge que cette base.
+#
+# IMPORTANT : la release « donnees » ne doit JAMAIS être marquée « latest ».
+# Sinon la mise à jour automatique de l'appli la prendrait pour une nouvelle version.
+name: Données du jeu
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Reconstruire même si rien n’a changé'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: donnees
+
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Une nouvelle version du jeu ?
+        id: check
+        run: npx tsx scripts/base-check.ts
+        env:
+          FORCE: ${{ inputs.force || false }}
+      - name: Construire la base
+        if: steps.check.outputs.needed == 'true'
+        run: npx tsx scripts/fetch-data.ts
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Tests avec les nouvelles données
+        if: steps.check.outputs.needed == 'true'
+        run: npm test
+      - name: Compresser et signer
+        if: steps.check.outputs.needed == 'true'
+        run: npx tsx scripts/base-pack.ts out "$UPDATED"
+        env:
+          UPDATED: ${{ steps.check.outputs.updated }}
+      - name: Publier
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          if ! gh release view donnees > /dev/null 2>&1; then
+            gh release create donnees --prerelease --latest=false \
+              --title "Données du jeu" \
+              --notes "Base de données téléchargée par l'appli. Ce n'est pas une version à installer : l'installateur est dans les autres releases."
+          fi
+          # La fiche part en dernier : elle ne désigne jamais un fichier absent
+          gh release upload donnees out/base-*.json.gz --clobber
+          gh release upload donnees out/manifest.json --clobber
+          # Garde les trois bases les plus récentes
+          gh release view donnees --json assets --jq '.assets | sort_by(.createdAt) | reverse | .[].name | select(startswith("base-"))' \
+            | tail -n +4 | while read -r old; do gh release delete-asset donnees "$old" --yes; done
+      - name: Vérifier que l'appli ne la prendra pas pour une mise à jour
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name || true)
+          echo "Dernière version de l'appli : $latest"
+          if [ "$latest" = "donnees" ]; then
+            gh release edit donnees --prerelease --latest=false
+            echo "::error::La release de données était marquée « latest ». C'est corrigé, mais il faut comprendre pourquoi."
+            exit 1
+          fi

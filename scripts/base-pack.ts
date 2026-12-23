@@ -14,7 +14,8 @@ const manifest: BaseManifest = {
   format: WORLD_FORMAT,
   gameVersion: data.gameVersion,
   generatedAt: data.generatedAt,
-  file: `base-${data.gameVersion}-f${WORLD_FORMAT}.json.gz`,
+  // La date dans le nom : une base corrigée ne remplace jamais un fichier en cours de téléchargement
+  file: `base-${data.gameVersion}-f${WORLD_FORMAT}-${data.generatedAt.replace(/\D/g, '').slice(0, 14)}.json.gz`,
   size: gz.length,
   sha256: createHash('sha256').update(gz).digest('hex'),
   almanaxUntil: Object.keys(data.world!.almanax).sort().at(-1)!,
