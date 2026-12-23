@@ -27,7 +27,7 @@ export function SettingsPage() {
           ['retours', 'Retours'],
         ]}
         onChange={setCur}
-        label="Réglages"
+        label="Réglages" page
       />
       {cur === 'general' && <General />}
       {cur === 'sauvegarde' && <Saves />}

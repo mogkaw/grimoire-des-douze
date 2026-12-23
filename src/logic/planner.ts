@@ -713,6 +713,7 @@ interface Choice {
   atoms: Atom[];
 }
 
+/** `places` : nombre d'activités nouvelles au maximum, en plus de celles déjà gardées. */
 function choose(b: Builder, budget: number, kept: Atom[], places = ACTIVITES_MAX): Choice {
   const picks = [...kept];
   const used = new Set(kept.map((a) => a.key));
@@ -730,7 +731,8 @@ function choose(b: Builder, budget: number, kept: Atom[], places = ACTIVITES_MAX
     if (!list.length) break;
     list.sort((x, y) => rate(y) - rate(x) || y.value - x.value || x.atoms[0].key.localeCompare(y.atoms[0].key));
     // Quand toutes les places sont prises, seule une quête voisine d'une autre peut encore s'ajouter
-    const best = picks.length + list[0].atoms.length <= places ? list[0] : list.slice(0, 40).find((c) => group(arrange(b, [...picks, ...c.atoms])).length <= places);
+    const fresh = picks.slice(kept.length);
+    const best = fresh.length + list[0].atoms.length <= places ? list[0] : list.slice(0, 40).find((c) => group(arrange(b, [...fresh, ...c.atoms]), places).length <= places);
     if (!best) break;
     for (const a of best.atoms) {
       picks.push(a);
@@ -830,7 +832,7 @@ function toActivity(b: Builder, req: PlanRequest, goals: GoalRef[], atoms: Atom[
 const sameChars = (a: Atom, b: Atom) => a.chars.length === b.chars.length && a.chars.every((c) => b.chars.includes(c));
 
 /** Réunit les quêtes voisines pour garder un plan court. */
-function group(atoms: Atom[]): Atom[][] {
+function group(atoms: Atom[], most = ACTIVITES_MAX): Atom[][] {
   const groups = atoms.map((a) => [a]);
   const quest = (g: Atom[]) => g[0].kind === 'quete' || g[0].kind === 'repetable';
   const mergeable = (level: number) => (i: number) => {
@@ -851,20 +853,20 @@ function group(atoms: Atom[]): Atom[][] {
     }
   };
   pass(0, 1); // deux morceaux de la même quête, l'un derrière l'autre
-  pass(1, ACTIVITES_CONFORT); // même région
-  pass(2, ACTIVITES_MAX);
-  pass(3, ACTIVITES_MAX);
+  pass(1, Math.min(most, ACTIVITES_CONFORT)); // même région
+  pass(2, most);
+  pass(3, most);
   return groups;
 }
 
 /** Vérifie la durée et le nombre d'activités, en retirant d'abord ce qui rapporte le moins. */
-function trim(b: Builder, ordered: Atom[], budget: number, locked: Set<Atom>): Atom[][] {
+function trim(b: Builder, ordered: Atom[], budget: number, most = ACTIVITES_MAX): Atom[][] {
   let atoms = ordered;
   for (;;) {
-    const groups = group(atoms);
+    const groups = group(atoms, most);
     const tooLong = total(atoms) > budget * DEPASSEMENT;
-    if (groups.length <= ACTIVITES_MAX && !tooLong) return groups;
-    const removable = atoms.filter((a) => !locked.has(a) && !atoms.some((x) => x !== a && atoms.indexOf(x) > atoms.indexOf(a) && b.dependsOn(x, a)));
+    if (groups.length <= most && !tooLong) return groups;
+    const removable = atoms.filter((a) => !atoms.some((x) => x !== a && atoms.indexOf(x) > atoms.indexOf(a) && b.dependsOn(x, a)));
     if (!removable.length) return groups;
     removable.sort((x, y) => x.value / x.minutes - y.value / y.minutes || y.key.localeCompare(x.key));
     atoms = atoms.filter((a) => a !== removable[0]);
@@ -899,14 +901,15 @@ export function makePlan(req: PlanRequest): Plan {
   const { goals, suggested } = goalsOf(req);
   const b = new Builder(req, goals);
   const { atoms } = choose(b, req.minutes, []);
-  return finish(b, req, goals, suggested, trim(b, arrange(b, atoms), req.minutes, new Set()));
+  return finish(b, req, goals, suggested, trim(b, arrange(b, atoms), req.minutes));
 }
 
 /**
  * Remplace une activité refusée (ou complète le plan si `refused` est absent), sans toucher aux autres.
+ * `places` : nombre d'activités à faire au maximum, une fois le plan complété.
  * `kept` : activités encore à faire, dans leur ordre. Celles qui dépendaient de l'activité refusée partent avec elle.
  */
-export function refill(req: PlanRequest, kept: Activity[], refused?: { activity: Activity; index: number }): Plan {
+export function refill(req: PlanRequest, kept: Activity[], refused?: { activity: Activity; index: number }, places = ACTIVITES_MAX): Plan {
   if (!req.views.length) return { activities: kept, minutes: 0, travel: 0, budget: req.minutes, notes: [] };
   const { goals, suggested } = goalsOf(req);
   const exclude = [...(req.exclude ?? []), ...(refused?.activity.atoms.map((a) => baseKey(a.key)) ?? [])];
@@ -919,13 +922,14 @@ export function refill(req: PlanRequest, kept: Activity[], refused?: { activity:
   }
   const old = stay.flatMap((a) => a.atoms);
   for (const a of old) b.apply(a);
-  const { atoms } = choose(b, req.minutes, old, Math.max(ACTIVITES_MAX, old.length));
+  const free = Math.max(0, places - stay.length);
+  const { atoms } = free ? choose(b, req.minutes, old, free) : { atoms: old };
   const added = atoms.slice(old.length);
   // Les nouvelles activités prennent la place de l'ancienne, mais après leurs prérequis
   const out = stay.map((a) => a.atoms);
   let at = Math.min(refused?.index ?? out.length, out.length);
-  const fresh = trim(b, arrange(b, added), Math.max(0, req.minutes - total(old)) || 1, new Set());
-  for (const g of fresh.slice(0, Math.max(0, ACTIVITES_MAX - out.length))) {
+  const fresh = trim(b, arrange(b, added), Math.max(1, req.minutes - total(old)), free);
+  for (const g of fresh) {
     const need = out.reduce((n, o, i) => (o.some((x) => g.some((y) => b.dependsOn(y, x))) ? i + 1 : n), 0);
     at = Math.max(at, need);
     out.splice(at++, 0, g);

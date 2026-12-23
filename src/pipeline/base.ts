@@ -2,7 +2,9 @@
 // Elle est construite par GitHub Actions (.github/workflows/donnees.yml) et publiée dans une release à part.
 
 import type { GameData } from '../engine/types';
-import { WORLD_FORMAT } from './world';
+
+/** À augmenter quand la forme de la base change : l'appli refuse une base trop récente pour elle. */
+export const WORLD_FORMAT = 1;
 
 /** Étiquette fixe de la release de données. Ce n'est jamais une version de l'appli. */
 export const BASE_TAG = 'donnees';

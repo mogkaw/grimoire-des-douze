@@ -23,7 +23,7 @@ export function CombatTabs() {
           ['combos', 'Combos'],
         ]}
         onChange={setCur}
-        label="Combat"
+        label="Combat" page
       />
       {!store.characters.length ? (
         <Empty title="Il faut d'abord un personnage." action="Ajouter un personnage" onAction={() => go('session')}>

@@ -284,20 +284,20 @@ function Running({ session }: { session: Session }) {
 
   const finish = (a: SessionActivity) => {
     const r = completeActivity(session, a.id, views, store.timings, Date.now());
-    update((s) => ({ ...s, session: r.session, timings: r.timings, progress: { ...s.progress, ...r.progress } }), `« ${a.title} » faite`);
+    update((s) => ({ ...s, session: r.session, timings: r.timings, progress: { ...s.progress, ...r.progress } }), `${a.title}, fait`);
   };
-  const refuse = (a: SessionActivity) => setSession((s) => refuseActivity(s, a.id, req), `« ${a.title} » refusée`);
+  const refuse = (a: SessionActivity) => setSession((s) => refuseActivity(s, a.id, req), `${a.title}, pas envie`);
   const block = (a: SessionActivity, reason: string) =>
     update((s) => {
       const progress = { ...s.progress };
       for (const id of a.chars) progress[id] = putAside(progress[id] ?? emptyProgress(), a, reason, date);
       return { ...s, progress, session: s.session && refuseActivity(s.session, a.id, req) };
-    }, `« ${a.title} » bloquée`);
+    }, `${a.title}, bloqué`);
   const close = () => {
     const sum = summarize(session, views, Date.now());
     setSummary(sum);
   };
-  const leave = (keep?: SessionSummary) => update((s) => ({ ...s, session: undefined, history: keep && keep.activities.length ? [keep, ...s.history].slice(0, 30) : s.history }));
+  const leave = (keep?: SessionSummary) => update((s) => ({ ...s, session: undefined, history: keep && keep.activities.length ? [keep, ...s.history].slice(0, 30) : s.history }), 'fin de la session');
 
   if (!views.length)
     return (
@@ -623,7 +623,7 @@ function Summary({ summary, onBack, onClose }: { summary: SessionSummary; onBack
     <div className="stack wide-gap narrow">
       <div>
         <h1 className="page-title">Bilan de la session</h1>
-        <p className="page-sub">{summary.activities.length ? `${plural(summary.activities.length, 'activité')} en ${duration(summary.minutes)} environ.` : "Aucune activité n'a été marquée « Fait »."}</p>
+        <p className="page-sub">{summary.activities.length ? `${plural(summary.activities.length, 'activité')} en ${summary.minutes ? 'environ ' : ''}${duration(summary.minutes)}.` : "Aucune activité n'a été marquée « Fait »."}</p>
       </div>
       {summary.dofus.map((d) => (
         <div key={d.id} className="callout gold">

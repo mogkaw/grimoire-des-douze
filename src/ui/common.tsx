@@ -157,11 +157,16 @@ export function Empty({ title, children, action, onAction }: { title: string; ch
   );
 }
 
-export function Tabs<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+/** `page` : onglets principaux d'un écran, qui repart alors du haut. */
+export function Tabs<T extends string>({ value, options, onChange, label, page }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string; page?: boolean }) {
   return (
     <div className="tabs" role="tablist" aria-label={label}>
       {options.map(([id, text]) => (
-        <button key={id} role="tab" aria-selected={value === id} className={`tab ${value === id ? 'on' : ''}`} onClick={() => onChange(id)}>
+        <button key={id} role="tab" aria-selected={value === id} className={`tab ${value === id ? 'on' : ''}`} onClick={() => {
+            onChange(id);
+            if (page) document.querySelector('.main')?.scrollTo(0, 0);
+          }}
+        >
           {text}
         </button>
       ))}
@@ -171,6 +176,7 @@ export function Tabs<T extends string>({ value, options, onChange, label }: { va
 
 export const duration = (m: number): string => {
   const n = Math.round(m);
+  if (n < 1) return "moins d'une minute";
   if (n < 60) return `${n} min`;
   return n % 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')}` : `${n / 60} h`;
 };

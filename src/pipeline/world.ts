@@ -15,12 +15,10 @@ import type {
   WorldData,
   WorldDungeonDef,
 } from '../logic/types';
-import { arr, cleanText, unityObjects } from './normalize';
+import { WORLD_FORMAT } from './base';
+import { arr, cleanText, unityObjects } from './raw';
 
 type AnyRec = Record<string, any>;
-
-/** À augmenter quand la forme de la base change : l'appli refuse une base trop récente pour elle. */
-export const WORLD_FORMAT = 1;
 
 export const WORLD_FILES = [
   'quests',

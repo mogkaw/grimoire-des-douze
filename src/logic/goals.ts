@@ -255,7 +255,8 @@ export function goalPath(view: CharView, goal: GoalRef): GoalPath {
     needs: [...d.needs.values()],
     dungeons: [...dungeons].map(([id, q]) => ({ id, quests: [...q] })).sort((a, b) => b.quests.length - a.quests.length || a.id - b.id),
     items: [...items].map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n || a.id - b.id),
-    jobs: [...jobs].map(([id, lvl]) => ({ id, level: lvl, ok: (id === 0 ? Math.max(0, ...Object.values(p.jobs)) : (p.jobs[id] ?? 0)) >= lvl })).sort((a, b) => b.level - a.level || a.id - b.id),
+    // Tout le monde a déjà chaque métier au niveau 1
+    jobs: [...jobs].filter(([, lvl]) => lvl > 1).map(([id, lvl]) => ({ id, level: lvl, ok: (id === 0 ? Math.max(0, ...Object.values(p.jobs)) : (p.jobs[id] ?? 0)) >= lvl })).sort((a, b) => b.level - a.level || a.id - b.id),
     align: needAlign ? { side, level: alignLevel, ok: (side === undefined || p.align.side === side) && (p.align.level ?? 0) >= alignLevel, quests: view.graph.ordered(alignQuests) } : undefined,
     level,
   };

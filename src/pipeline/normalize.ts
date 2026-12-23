@@ -15,6 +15,9 @@ import type {
   StateDef,
   ZoneDef,
 } from '../engine/types';
+import { arr, cleanText, unityObjects } from './raw';
+// Les tests du moteur le prennent ici
+export { cleanText } from './raw';
 import { normalizeWorld, WORLD_FILES, type WorldFileName } from './world';
 
 /** Fichiers nécessaires dans la release dofusdude (sans l'extension .json). */
@@ -35,21 +38,6 @@ export type RawFileName = (typeof RAW_FILES)[number] | WorldFileName;
 export type RawFiles = Record<RawFileName, unknown>;
 
 type AnyRec = Record<string, any>;
-
-/** Les fichiers Unity rangent les objets dans references.RefIds[].data. */
-export function unityObjects(raw: unknown): AnyRec[] {
-  const refs = (raw as AnyRec)?.references?.RefIds;
-  if (!Array.isArray(refs)) throw new Error('Format de fichier inattendu (references.RefIds absent)');
-  const out: AnyRec[] = [];
-  for (const r of refs) if (r && r.data) out.push(r.data);
-  return out;
-}
-
-export function arr<T = any>(v: unknown): T[] {
-  if (Array.isArray(v)) return v as T[];
-  if (v && typeof v === 'object' && Array.isArray((v as AnyRec).Array)) return (v as AnyRec).Array as T[];
-  return [];
-}
 
 /** Effets qui lancent un autre sort (diceNum = id du sort, diceSide = grade). */
 export const SUB_SPELL_ACTIONS = new Set([1160, 2794, 792, 2960, 2160, 1017]);
@@ -121,16 +109,6 @@ function spellLevel(l: AnyRec): SpellLevelDef {
 }
 
 const RES_KEYS = ['Neutral', 'Earth', 'Fire', 'Water', 'Air'] as const;
-
-/** Nettoie les balises du client (liens de sorts, icônes) dans les textes. */
-export function cleanText(s: string): string {
-  return s
-    .replace(/\{\{spell,\d+,\d+::([^}<]*?)\s*(<[^}]*)?\}\}/g, '$1')
-    .replace(/\{\{[a-z]+,\d+(?:,\d+)?::([^}]*)\}\}/gi, '$1')
-    .replace(/<sprite[^>]*>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 export interface NormalizeOptions {
   gameVersion: string;

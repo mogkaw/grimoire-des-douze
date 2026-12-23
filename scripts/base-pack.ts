@@ -4,8 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { checkBase, MANIFEST, type BaseManifest } from '../src/pipeline/base';
-import { WORLD_FORMAT } from '../src/pipeline/world';
+import { checkBase, MANIFEST, type BaseManifest, WORLD_FORMAT } from '../src/pipeline/base';
 
 const [out = 'out', updatedAt = new Date().toISOString()] = process.argv.slice(2);
 const text = readFileSync('data/game-data.json', 'utf8');

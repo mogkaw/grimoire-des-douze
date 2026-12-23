@@ -11,7 +11,7 @@ import { JobsBoard } from './Board';
 import { Avatar, plural } from './common';
 
 export function QuickEntry({ onDone }: { onDone: () => void }) {
-  const { views, alone, setProgress, update, store } = useApp();
+  const { views, alone, setProgress, update, store, go } = useApp();
   const [id, setId] = useState(views.find((v) => !v.progress.done.length)?.hero.id ?? views[0].hero.id);
   const [msg, setMsg] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -49,7 +49,13 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
         </div>
       )}
       <div className="entry-count">
-        <b>{plural(done, 'quête')}</b> {done > 1 ? 'connues comme faites' : 'connue comme faite'}
+        {done ? (
+          <>
+            <b>{plural(done, 'quête')}</b> {done > 1 ? 'connues comme faites' : 'connue comme faite'}
+          </>
+        ) : (
+          'Aucune quête renseignée pour le moment'
+        )}
         {alone ? '' : ` pour ${view.hero.name}`}. {msg && <span className="gold">{msg}</span>}
       </div>
 
@@ -83,9 +89,12 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
       </details>
 
       <Copy view={view} />
-      <div>
-        <button className="btn primary" onClick={onDone}>
-          Voir le tableau
+      <div className="row">
+        <button className="btn primary" onClick={() => go('session')}>
+          C'est bon, passer à ma session
+        </button>
+        <button className="btn" onClick={onDone}>
+          Voir la progression
         </button>
       </div>
     </div>

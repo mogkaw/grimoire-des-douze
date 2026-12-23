@@ -1,7 +1,7 @@
 // Une session de jeu : le plan, ce qui est fait, refusé ou bloqué, le chronomètre et le bilan.
 // Module pur : l'heure est toujours donnée par l'appelant.
 
-import type { Mood } from '../content/poids-plan';
+import { ACTIVITES_MAX, type Mood } from '../content/poids-plan';
 import { addTiming, type Timings } from './estimates';
 import type { GoalRef } from './goals';
 import { goalSource, dofusGoals } from './goals';
@@ -123,7 +123,9 @@ function rebuild(s: Session, req: PlanRequest, refused?: string): Session {
   // Un donjon déjà fait pendant la session n'est pas reproposé
   const closed = done.flatMap((a) => a.atoms.filter((x) => x.dungeon !== undefined).map((x) => baseKey(x.key)));
   const minutes = Math.max(0, s.minutes - usedMinutes(s));
-  const plan = refill({ ...req, minutes, exclude: [...exclude, ...closed] }, todo.filter((a) => a !== act), act && { activity: act, index });
+  // Une activité refusée est remplacée ; du temps en plus ouvre de nouvelles places
+  const places = Math.max(ACTIVITES_MAX - done.length, act ? todo.length : todo.length + 3);
+  const plan = refill({ ...req, minutes, exclude: [...exclude, ...closed] }, todo.filter((a) => a !== act), act && { activity: act, index }, places);
   const old = new Map(todo.map((a) => [a.id, a]));
   return { ...s, exclude, list: [...done, ...plan.activities.map((a) => old.get(a.id) ?? asTodo(a))], travel: plan.travel, notes: plan.activities.length ? [] : plan.notes };
 }

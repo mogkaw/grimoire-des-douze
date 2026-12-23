@@ -23,15 +23,15 @@ export function TeamPage() {
   return (
     <div>
       <h1 className="page-title">{alone ? 'Mon personnage' : 'Mon équipe'}</h1>
-      <Tabs value={cur} options={options} onChange={setCur} label="Mon équipe" />
+      <Tabs value={cur} options={options} onChange={setCur} label="Mon équipe" page />
       {!store.characters.length && cur !== 'fiches' ? (
         <Empty title="Aucun personnage pour l'instant." action="Ajouter un personnage" onAction={() => go('session')}>
           Un nom, une classe et un niveau suffisent.
         </Empty>
       ) : (
         <>
-          {cur === 'tableau' && <Board onFill={() => setCur('saisie')} />}
-          {cur === 'saisie' && <QuickEntry onDone={() => setCur('tableau')} />}
+          {cur === 'tableau' && <Board onFill={() => go('equipe', 'saisie')} />}
+          {cur === 'saisie' && <QuickEntry onDone={() => go('equipe', 'tableau')} />}
           {cur === 'fiches' && <Characters />}
           {cur === 'equipes' && <Teams />}
         </>
