@@ -11,11 +11,11 @@ for (const f of RAW_FILES) {
   raw[f] = JSON.parse(readFileSync(join(rawDir, `${f}.json`), 'utf8'));
   console.log('ok');
 }
-const data = normalize(raw, { gameVersion: version });
+const data = normalize(raw, { gameVersion: version, warn: (m) => console.warn(`  ! ${m}`) });
 mkdirSync('data', { recursive: true });
 const json = JSON.stringify(data);
 writeFileSync('data/game-data.json', json);
 console.log(
   `Écrit data/game-data.json (${(json.length / 1e6).toFixed(1)} Mo) : ${data.classes.length} classes, ` +
-    `${Object.keys(data.spells).length} sorts, ${data.monsters.length} monstres, ${data.dungeons.length} donjons`,
+    `${Object.keys(data.spells).length} sorts, ${data.monsters.length} monstres, ${data.dungeons.length} donjons, ${data.world!.quests.length} quêtes, ${data.world!.achievements.length} succès`,
 );

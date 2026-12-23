@@ -1,5 +1,7 @@
 // Types partagés par le moteur, le pipeline de données et l'interface.
 
+import type { WorldData } from '../logic/types';
+
 export const ELEMENTS = ['neutre', 'terre', 'feu', 'eau', 'air'] as const;
 export type Element = (typeof ELEMENTS)[number];
 
@@ -139,6 +141,8 @@ export interface GameData {
   effects: Record<number, EffectMeta>;
   states: Record<number, StateDef>;
   races: Record<number, string>;
+  /** Quêtes, succès, lieux et métiers. Absent des bases créées avant la v0.2.0. */
+  world?: WorldData;
 }
 
 /** Caractéristiques d'un personnage, saisies à la main (fiche du jeu). */

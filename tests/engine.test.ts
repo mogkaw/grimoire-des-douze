@@ -71,8 +71,9 @@ describe('grille', () => {
 });
 
 describe('données', () => {
-  it('19 classes avec leurs paires de variantes', () => {
-    expect(D.classes).toHaveLength(19);
+  it('20 classes au moins, Bellaphone comprise, avec leurs paires de variantes', () => {
+    expect(D.classes.length).toBeGreaterThanOrEqual(20);
+    expect(D.classes.find((c) => c.name === 'Bellaphone')).toBeTruthy();
     for (const c of D.classes) expect(c.pairs.length).toBeGreaterThanOrEqual(20);
     expect(D.classes.find((c) => c.name === 'Forgelance')).toBeTruthy();
   });

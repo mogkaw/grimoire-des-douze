@@ -1,7 +1,6 @@
 // Transforme les fichiers bruts du jeu (export Unity publié par dofusdude/dofus3-main)
-// en une base compacte utilisée par l'appli. Ce module tourne en Node :
-// dans le script `npm run data`, dans GitHub Actions et dans l'appli de bureau
-// (bouton « Mettre à jour les données »).
+// en une base compacte utilisée par l'appli. Ce module tourne en Node, dans le script
+// `npm run data` et dans GitHub Actions. L'appli, elle, ne télécharge que la base finie.
 
 import type {
   ClassDef,
@@ -16,6 +15,7 @@ import type {
   StateDef,
   ZoneDef,
 } from '../engine/types';
+import { normalizeWorld, WORLD_FILES, type WorldFileName } from './world';
 
 /** Fichiers nécessaires dans la release dofusdude (sans l'extension .json). */
 export const RAW_FILES = [
@@ -29,8 +29,9 @@ export const RAW_FILES = [
   'monster_races',
   'dungeons',
   'fr',
+  ...WORLD_FILES,
 ] as const;
-export type RawFileName = (typeof RAW_FILES)[number];
+export type RawFileName = (typeof RAW_FILES)[number] | WorldFileName;
 export type RawFiles = Record<RawFileName, unknown>;
 
 type AnyRec = Record<string, any>;
@@ -134,6 +135,8 @@ export function cleanText(s: string): string {
 export interface NormalizeOptions {
   gameVersion: string;
   source?: string;
+  /** Appelé pour chaque anomalie rencontrée dans les fichiers du jeu. */
+  warn?: (msg: string) => void;
 }
 
 export function normalize(raw: RawFiles, opts: NormalizeOptions): GameData {
@@ -284,5 +287,6 @@ export function normalize(raw: RawFiles, opts: NormalizeOptions): GameData {
     effects,
     states,
     races,
+    world: normalizeWorld(raw, { warn: opts.warn }),
   };
 }
