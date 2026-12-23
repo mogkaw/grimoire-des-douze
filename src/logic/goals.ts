@@ -2,7 +2,7 @@
 
 import { DOFUS_AU_LONG_COURS, DOFUS_IGNORES, DOFUS_PAR_QUETE } from '../content/objectifs';
 import { evaluate, impossible, leaves, mandatoryLeaves, missing, type Group, type Leaf, type Missing, type Node } from './criteria';
-import type { CharView, QuestStatus } from './progress';
+import { alignmentStep, type CharView, type QuestStatus } from './progress';
 import type { World } from './world';
 
 export type GoalKind = 'dofus' | 'succes' | 'quete' | 'donjon';
@@ -42,7 +42,8 @@ export interface GoalPath {
   items: { id: number; n: number }[];
   /** Métiers à monter. id 0 : un métier au choix. */
   jobs: { id: number; level: number; ok: boolean }[];
-  align?: { side?: number; level: number; ok: boolean };
+  /** Alignement à atteindre, et quêtes d'alignement qui restent pour y arriver. */
+  align?: { side?: number; level: number; ok: boolean; quests: number[] };
   /** Niveau le plus élevé demandé par le chemin. */
   level: number;
 }
@@ -238,6 +239,13 @@ export function goalPath(view: CharView, goal: GoalRef): GoalPath {
   }
   const p = view.progress;
   const needAlign = side !== undefined || alignLevel > 0;
+  const alignQuests: number[] = [];
+  const mySide = side ?? p.align.side;
+  if (needAlign && mySide && (p.align.side === undefined || p.align.side === mySide))
+    for (const [id, q] of w.quests) {
+      const at = q.rep === 0 ? alignmentStep(w, id) : undefined;
+      if (at?.side === mySide && at.level >= (p.align.level ?? 0) && at.level < alignLevel && view.quest(id) !== 'done') alignQuests.push(id);
+    }
   return {
     goal,
     done,
@@ -248,7 +256,7 @@ export function goalPath(view: CharView, goal: GoalRef): GoalPath {
     dungeons: [...dungeons].map(([id, q]) => ({ id, quests: [...q] })).sort((a, b) => b.quests.length - a.quests.length || a.id - b.id),
     items: [...items].map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n || a.id - b.id),
     jobs: [...jobs].map(([id, lvl]) => ({ id, level: lvl, ok: (id === 0 ? Math.max(0, ...Object.values(p.jobs)) : (p.jobs[id] ?? 0)) >= lvl })).sort((a, b) => b.level - a.level || a.id - b.id),
-    align: needAlign ? { side, level: alignLevel, ok: (side === undefined || p.align.side === side) && (p.align.level ?? 0) >= alignLevel } : undefined,
+    align: needAlign ? { side, level: alignLevel, ok: (side === undefined || p.align.side === side) && (p.align.level ?? 0) >= alignLevel, quests: view.graph.ordered(alignQuests) } : undefined,
     level,
   };
 }

@@ -42,6 +42,8 @@ export class QuestGraph {
   /** Quête → quêtes qui la demandent (obligatoirement ou dans un choix). */
   readonly unlocks = new Map<number, number[]>();
   readonly report: GraphReport;
+  /** Quêtes répétables dont une seule se fait par période (« ne pas avoir X en cours »). */
+  readonly exclusive = new Map<number, number[]>();
   /** Rang d'une quête dans l'ordre logique : une quête vient toujours après ses prérequis. */
   readonly rank = new Map<number, number>();
 
@@ -64,6 +66,19 @@ export class QuestGraph {
     for (const [id, node] of world.questCrit) scan(`quête ${id}`, node, id);
     for (const [id, node] of world.achCrit) scan(`succès ${id}`, node);
     for (const [k, v] of this.unlocks) this.unlocks.set(k, unique(v));
+
+    const link = (a: number, b: number) => this.exclusive.set(a, unique([...(this.exclusive.get(a) ?? []), b]));
+    for (const [id, node] of world.questCrit) {
+      if (!world.quests.get(id)?.rep) continue;
+      for (const l of mandatoryLeaves(node)) {
+        const n = Number(l.args[0]);
+        const sibling = (l.code === 'Qa' && l.op === '!') || (l.code === 'Qc' && l.op === '=');
+        if (sibling && n !== id && world.quests.get(n)?.rep === world.quests.get(id)!.rep) {
+          link(id, n);
+          link(n, id);
+        }
+      }
+    }
 
     const { order, loops } = this.sort();
     order.forEach((id, i) => this.rank.set(id, i));

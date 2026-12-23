@@ -2,12 +2,16 @@
 
 import { COMBATS_SOLO } from '../content/combats-solo';
 import {
+  COMBAT_SELON_NIVEAU,
   CORRECTION_MAX,
   CORRECTION_MIN,
+  MINUTES_COLLECTE_MAX,
   MINUTES_COMBAT_SOLO,
   MINUTES_DONJON,
   MINUTES_OBJECTIF,
   MINUTES_OBJECTIF_INCONNU,
+  MINUTES_PAR_OBJET_DE_QUETE,
+  MINUTES_QUETE,
 } from '../content/durees';
 import { leaves } from './criteria';
 import type { ObjectiveDef } from './types';
@@ -46,7 +50,27 @@ export function dungeonMinutes(world: World, id: number): number {
   return MINUTES_DONJON.find(([max]) => lvl <= max)![1];
 }
 
-export const objectiveMinutes = (o: ObjectiveDef): number => MINUTES_OBJECTIF[o.t] ?? MINUTES_OBJECTIF_INCONNU;
+const COMBAT = new Set([6, 7, 12, 13, 14, 16]);
+const QUEST_ITEM = 3;
+
+/** Durée d'un objectif : selon son type, le niveau de la quête et le nombre d'objets de quête à ramasser. */
+export function objectiveMinutes(world: World, o: ObjectiveDef, level = 100): number {
+  const base = MINUTES_OBJECTIF[o.t] ?? MINUTES_OBJECTIF_INCONNU;
+  if (COMBAT.has(o.t)) return base * COMBAT_SELON_NIVEAU.find(([max]) => level <= max)![1];
+  const n = o.t === 2 || o.t === 3 ? (o.p[2] ?? 1) : 1;
+  if (n > 1 && world.data.items[o.p[1]]?.c === QUEST_ITEM) return base + Math.min(n * MINUTES_PAR_OBJET_DE_QUETE, MINUTES_COLLECTE_MAX);
+  return base;
+}
+
+/** Somme des objectifs d'une quête, hors donjon. Une durée connue pour la quête entière est répartie entre ses étapes. */
+export function objectivesMinutes(world: World, quest: number, objectives: ObjectiveDef[]): number {
+  const fixed = MINUTES_QUETE[quest];
+  if (fixed) return (fixed * objectives.length) / Math.max(1, world.objectivesOf(quest).length);
+  const level = questLevel(world, quest);
+  return objectives.reduce((n, o) => (o.d === undefined ? n + objectiveMinutes(world, o, level) : n), 0);
+}
+
+export const questLevel = (world: World, quest: number): number => Math.max(1, ...(world.quests.get(quest)?.steps.map((s) => s.lvl) ?? []));
 
 export type SoloTable = Record<number, [number, string]>;
 
@@ -68,10 +92,7 @@ export function oneByOne(world: World, quest: number): boolean {
  */
 export function questMinutes(world: World, quest: number, characters: number, objectives?: ObjectiveDef[], table: SoloTable = COMBATS_SOLO): number {
   const obj = objectives ?? world.objectivesOf(quest);
-  const base = Math.max(
-    2,
-    obj.filter((o) => o.d === undefined).reduce((a, o) => a + objectiveMinutes(o), 0),
-  );
+  const base = Math.max(2, objectivesMinutes(world, quest, obj));
   const solo = soloFights(quest, characters, table).total * MINUTES_COMBAT_SOLO;
   return base * (oneByOne(world, quest) ? characters : 1) + solo;
 }

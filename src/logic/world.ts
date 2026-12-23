@@ -176,6 +176,13 @@ export class World {
     return d ? this.place(d.m) : undefined;
   }
 
+  /** Point d'arrivée pratique pour une zone : son zaap le plus proche. */
+  subareaPlace(sub: number): Place | undefined {
+    const s = this.data.subareas[sub];
+    const p = s && this.place(s[3]);
+    return p && { ...p, sub, label: this.data.areas[s[1]] && this.data.areas[s[1]] !== s[0] ? `${s[0]} (${this.data.areas[s[1]]})` : s[0] };
+  }
+
   objectivesOf(id: number): ObjectiveDef[] {
     return this.quests.get(id)?.steps.flatMap((s) => s.obj) ?? [];
   }

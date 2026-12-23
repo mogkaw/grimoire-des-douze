@@ -94,8 +94,12 @@ export class CharView {
     return this.doneSet.has(id) ? 'done' : 'none';
   }
 
-  /** Quête répétable déjà faite pour la période en cours. */
+  /** Quête répétable déjà faite pour la période en cours, elle ou une quête qui la remplace. */
   repeatDone(id: number): boolean {
+    return this.repeatedSelf(id) || (this.graph.exclusive.get(id) ?? []).some((x) => this.repeatedSelf(x));
+  }
+
+  private repeatedSelf(id: number): boolean {
     const q = this.world.quests.get(id);
     const last = this.progress.daily[id];
     if (!q || !last) return false;
@@ -314,23 +318,33 @@ export function declareDofus(view: CharView, item: number, source: { ach?: numbe
   return { ...r, progress: { ...r.progress, dofus: sorted([...r.progress.dofus, item]) } };
 }
 
+/** Rang porté dans un ordre à un niveau d'alignement donné. */
+export function rankIn(world: World, order: number | undefined, level: number): number | undefined {
+  if (order === undefined) return undefined;
+  const list = Object.entries(world.data.alignRanks).filter(([, r]) => r.order === order && r.min <= level);
+  return list.length ? Number(list.sort((a, b) => b[1].min - a[1].min)[0][0]) : undefined;
+}
+
+/** Quête d'alignement : le camp et le niveau exact qu'elle demande. */
+export function alignmentStep(world: World, id: number): { side: number; level: number } | undefined {
+  const node = world.questCrit.get(id);
+  if (!node) return undefined;
+  const m = mandatoryLeaves(node);
+  const side = m.find((l) => l.code === 'Ps' && l.op === '=');
+  const at = m.find((l) => l.code === 'Pa' && l.op === '=');
+  return side && at ? { side: Number(side.args[0]), level: Number(at.args[0]) } : undefined;
+}
+
 /** Alignement : un niveau N veut dire que les quêtes d'alignement jusqu'à N ont été faites. */
 export function declareAlignment(view: CharView, side: number | undefined, level: number | undefined, rank?: number): DeclareResult {
   const base: CharProgress = { ...view.progress, align: { side, level, rank } };
   const v = new CharView(view.graph, view.hero, base, view.opts);
   if (!side || level === undefined) return { progress: base, added: [], questions: [] };
-  const ids: number[] = [];
-  for (const [id, node] of view.world.questCrit) {
-    const m = mandatoryLeaves(node);
-    const mine = m.some((l) => l.code === 'Ps' && l.op === '=' && Number(l.args[0]) === side);
-    const at = m.find((l) => l.code === 'Pa' && l.op === '=');
-    if (mine && at && Number(at.args[0]) < level && view.world.quests.get(id)?.rep === 0) ids.push(id);
-  }
   // Plusieurs quêtes pour un même niveau : une seule suffisait, on ne devine pas laquelle.
   const byLevel = new Map<number, number[]>();
-  for (const id of ids) {
-    const at = Number(mandatoryLeaves(view.world.questCrit.get(id)!).find((l) => l.code === 'Pa' && l.op === '=')!.args[0]);
-    byLevel.set(at, [...(byLevel.get(at) ?? []), id]);
+  for (const [id, q] of view.world.quests) {
+    const at = alignmentStep(view.world, id);
+    if (q.rep === 0 && at?.side === side && at.level < level) byLevel.set(at.level, [...(byLevel.get(at.level) ?? []), id]);
   }
   return declareDone(
     v,
@@ -361,6 +375,14 @@ export function undeclare(view: CharView, id: number): CharProgress {
   return { ...p, done: p.done.filter((q) => !drop.has(q)), active, ach, dofus };
 }
 
+/** Le Dofus n'est finalement pas obtenu : la dernière quête de son chemin redevient à faire. */
+export function undeclareDofus(view: CharView, item: number, source: { ach?: number; quest?: number } | undefined): CharProgress {
+  const p = { ...view.progress, dofus: view.progress.dofus.filter((d) => d !== item) };
+  const last = source?.quest ?? (source?.ach === undefined ? undefined : view.graph.ordered(view.graph.achievementQuests(source.ach)).at(-1));
+  if (source?.ach !== undefined) p.ach = p.ach.filter((a) => a !== source.ach);
+  return last === undefined ? p : undeclare(new CharView(view.graph, view.hero, p, view.opts), last);
+}
+
 export function startQuest(p: CharProgress, id: number, objectives: number[] = []): CharProgress {
   return { ...p, active: { ...p.active, [id]: sorted([...(p.active[id] ?? []), ...objectives]) } };
 }
@@ -370,8 +392,19 @@ export function finishQuest(view: CharView, id: number): DeclareResult {
   const r = declareDone(view, [id]);
   const rep = view.world.quests.get(id)?.rep ?? 0;
   if (rep !== 0) r.progress = { ...r.progress, daily: { ...r.progress.daily, [id]: view.opts.date } };
+  // Quête d'alignement « niveau N exactement » : la finir fait passer au niveau N + 1.
+  const at = alignmentStep(view.world, id);
+  const { side, level } = r.progress.align;
+  if (rep === 0 && at && side === at.side && level === at.level) r.progress = { ...r.progress, align: withLevel(view.world, r.progress.align, level + 1) };
   return r;
 }
+
+/** Nouveau niveau d'alignement : le rang suit, dans le même ordre. */
+const withLevel = (world: World, a: CharProgress['align'], level: number): CharProgress['align'] => ({
+  ...a,
+  level,
+  rank: a.rank === undefined ? undefined : (rankIn(world, world.data.alignRanks[a.rank]?.order, level) ?? a.rank),
+});
 
 /** Le joueur a vérifié une condition en jeu. */
 export function confirm(p: CharProgress, owner: string, raw: string): CharProgress {

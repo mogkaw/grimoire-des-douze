@@ -27,6 +27,45 @@ export const MINUTES_OBJECTIF: Record<number, number> = {
 };
 export const MINUTES_OBJECTIF_INCONNU = 2;
 
+/** Les combats durent plus longtemps à haut niveau : [jusqu'au niveau de la quête, coefficient]. */
+export const COMBAT_SELON_NIVEAU: [number, number][] = [
+  [50, 0.7],
+  [100, 1],
+  [150, 1.3],
+  [999, 1.6],
+];
+
+/** Objets de quête à ramasser en plusieurs exemplaires : minutes par objet, et maximum. */
+export const MINUTES_PAR_OBJET_DE_QUETE = 0.8;
+export const MINUTES_COLLECTE_MAX = 20;
+
+/** Se procurer une ressource à l'hôtel de vente, par ressource différente. */
+export const MINUTES_ACHAT = 1;
+
+/** Quêtes dont l'objectif en jeu tient en une ligne mais qui prennent bien plus de temps. */
+export const MINUTES_QUETE: Record<number, number> = {
+  2538: 15, // chasse au trésor archéologique
+  2539: 15, // chasse au trésor quotidienne
+  1445: 12, // former une recrue (et ses dix variantes selon le niveau)
+  1446: 8,
+  1447: 8,
+  1448: 8,
+  1449: 10,
+  1450: 10,
+  1451: 10,
+  1452: 12,
+  1453: 12,
+  1454: 12,
+  1455: 12,
+};
+
+/** Quêtes répétables qui ne font que compter les autres : jamais proposées seules. */
+export const REPETABLES_IGNOREES = new Set<number>([
+  1268, // « Achever une des quêtes de récolte de la bourgade »
+  1269, // « Achever une des quêtes d'artisanat de la bourgade »
+  1420, // jeu de hasard
+]);
+
 /** Un passage de donjon, selon le niveau conseillé du donjon : [jusqu'au niveau, minutes]. */
 export const MINUTES_DONJON: [number, number][] = [
   [50, 12],
