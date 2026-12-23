@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useApp } from '../App';
+import { useApp } from '../app-context';
 import { key, makeBoard, setKind, type Cell } from '../engine/grid';
 import type { MonsterDef } from '../engine/types';
 import { uid, type Scene } from '../store';
@@ -87,12 +87,11 @@ export function CombatPage() {
 
   return (
     <div>
-      <h1 className="page-title">Combat</h1>
       <p className="page-sub">
         Choisis les monstres et place tout le monde sur la grille : la portée, le lancer en ligne, la ligne de vue (murs et
         combattants la bloquent) et les zones d'effet en dépendent. Clique sur un pion puis sur une case pour le déplacer.
       </p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(520px, 1.5fr) minmax(320px, 1fr)', gap: 16, alignItems: 'start' }}>
+      <div className="split board">
         <div className="stack">
           <div className="row">
             <div className="tabs" style={{ margin: 0 }}>

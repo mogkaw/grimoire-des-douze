@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp } from '../App';
+import { useApp } from '../app-context';
 import { uid } from '../store';
 
 export function Teams() {
@@ -27,12 +27,11 @@ export function Teams() {
 
   return (
     <div>
-      <h1 className="page-title">Équipes</h1>
       <p className="page-sub">
         Pour le multicompte : regroupe jusqu'à 8 personnages. L'ordre de la liste est l'ordre de jeu (initiative) utilisé pour
         calculer les rotations d'équipe et les combos.
       </p>
-      <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 16, alignItems: 'start' }}>
+      <div className="split side">
         <div className="card stack">
           <button className="btn primary" onClick={add}>
             + Nouvelle équipe

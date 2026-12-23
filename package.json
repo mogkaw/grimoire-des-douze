@@ -1,7 +1,7 @@
 {
   "name": "grimoire-des-douze",
   "productName": "Le Grimoire des Douze",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Le Grimoire des Douze — assistant de combat et d'optimisation pour Dofus 3 (outil indépendant, non affilié à Ankama).",
   "author": "John Nkonda (Mogkaw)",
   "license": "UNLICENSED",

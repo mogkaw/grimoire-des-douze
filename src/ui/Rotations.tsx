@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useApp } from '../App';
+import { useApp } from '../app-context';
 import { key, type Cell } from '../engine/grid';
 import { optimizeCharacter, optimizeTeam, type Plan, type PlanStep, type TeamResult } from '../engine/optimizer';
 import type { CombatState } from '../engine/sim';
@@ -200,8 +200,7 @@ export function Rotations() {
   if (allies.length === 0 || enemies.length === 0)
     return (
       <div>
-        <h1 className="page-title">Rotations</h1>
-        <div className="empty">
+          <div className="empty">
           Place au moins un personnage et un monstre sur la grille avant de lancer un calcul.{' '}
           <button className="btn sm" onClick={() => go('combat')}>
             Préparer le combat
@@ -259,13 +258,12 @@ export function Rotations() {
 
   return (
     <div>
-      <h1 className="page-title">Rotations</h1>
       <p className="page-sub">
         Le Grimoire teste les enchaînements possibles (portée, ligne de vue, PA, relances, lancers par tour et par cible, bonus et
         états) et garde les 3 meilleurs. Les dégâts affichés sont des moyennes : « avec critiques » tient compte de ta chance de
         coup critique.
       </p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 380px) 1fr', gap: 16, alignItems: 'start' }}>
+      <div className="split rota">
         <div className="stack">
           <div className="card stack">
             <div className="tabs" style={{ margin: 0 }}>

@@ -1,15 +1,6 @@
 import { useState } from 'react';
-import { useApp } from '../App';
-import { APP_VERSION, openExternal } from '../platform';
-
-function copy(text: string) {
-  try {
-    void navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { useApp } from '../app-context';
+import { APP_VERSION, copyText, openExternal } from '../platform';
 
 export function Feedback() {
   const { data, store, update } = useApp();
@@ -30,15 +21,14 @@ export function Feedback() {
   ].join('\n');
   const comboText = ['[Proposition de combo]', header, `Classes : ${combo.classes}`, `Étapes : ${combo.steps}`, `Pourquoi ça marche : ${combo.why}`].join('\n');
 
-  const doCopy = (id: string, text: string) => {
-    if (copy(text)) setCopied(id);
+  const doCopy = async (id: string, text: string) => {
+    if (await copyText(text)) setCopied(id);
     setTimeout(() => setCopied(null), 2500);
   };
 
   return (
     <div className="stack" style={{ gap: 18 }}>
       <div>
-        <h1 className="page-title">Retours</h1>
         <p className="page-sub">
           Le Grimoire progresse grâce aux joueurs : signale un écart entre le calcul et le jeu, ou propose un combo. Remplis le
           champ, copie le texte, puis colle-le dans le formulaire.

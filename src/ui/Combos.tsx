@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useApp } from '../App';
+import { useApp } from '../app-context';
 import { computeSynergies, scanSupportSpells, type Synergy } from '../engine/combos';
 import { spellEfficiency } from '../engine/optimizer';
 import community from '../content/combos.json';
@@ -48,7 +48,6 @@ export function Combos() {
   return (
     <div className="stack" style={{ gap: 18 }}>
       <div>
-        <h1 className="page-title">Combos</h1>
         <p className="page-sub">
           Les soutiens de ton équipe sont repérés directement dans les données du jeu. Le Grimoire mesure ensuite combien chaque
           sort de soutien ajoute aux dégâts de tes alliés, contre le monstre choisi.
@@ -180,7 +179,7 @@ export function Combos() {
         <div className="row" style={{ marginBottom: 8 }}>
           <h3 style={{ margin: 0 }}>Combos de la communauté</h3>
           <span className="spacer" />
-          <button className="btn" onClick={() => go('feedback')}>
+          <button className="btn" onClick={() => go('reglages', 'retours')}>
             Proposer un combo
           </button>
         </div>
