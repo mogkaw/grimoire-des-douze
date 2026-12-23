@@ -16,9 +16,11 @@
     "build": "npm run build:web && npm run build:electron",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "data": "tsx scripts/build-data.ts",
-    "test": "vitest run tests/engine.test.ts",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "data:latest": "tsx scripts/fetch-data.ts"
+    "data:latest": "tsx scripts/fetch-data.ts",
+    "rapport": "tsx scripts/rapport.ts",
+    "app": "npm run build && node scripts/run-app.mjs"
   },
   "build": {
     "appId": "fr.mogkaw.grimoiredesdouze",
