@@ -8,6 +8,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { autoUpdater } from 'electron-updater';
+import { BASE_URL } from '../src/pipeline/base';
 import { BaseBox } from './base-update';
 import { SaveBox, writeAtomic } from './saves';
 
@@ -139,7 +140,9 @@ else {
   });
   void app.whenReady().then(() => {
     saves = new SaveBox(user('sauvegardes'));
-    base = new BaseBox(user('base'), inApp('data', 'game-data.json'));
+    // Pour les essais seulement : une base servie par ce PC à la place de celle de GitHub
+    const essai = app.isPackaged ? undefined : process.env.GRIMOIRE_BASE_ESSAI;
+    base = new BaseBox(user('base'), inApp('data', 'game-data.json'), essai ? (u, i) => fetch(u.replace(BASE_URL, essai), i) : undefined);
     createWindow();
     // Mise à jour automatique de l'appli depuis les releases du projet (jamais la release de données)
     if (app.isPackaged) autoUpdater.checkForUpdatesAndNotify().catch(() => undefined);

@@ -117,7 +117,11 @@ export class SaveBox {
   }
 
   private backup(now: number): void {
-    if (!parseSave(this.read(this.file)).ok) return;
+    const text = this.read(this.file);
+    if (!parseSave(text).ok) return;
+    // Une copie identique à la dernière prendrait la place d'une plus ancienne, utile
+    const last = this.times()[0];
+    if (last && this.read(this.copyPath(last)) === text) return;
     copyFileSync(this.file, this.copyPath(now));
     const all = this.times();
     const keep = new Set(copiesToKeep(all));

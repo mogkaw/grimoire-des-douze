@@ -39,6 +39,9 @@ function cellOf(v: CharView, row: Row): Cell {
   return { status, path, text: status === 'faite' || !path.total ? undefined : `${did}/${path.total}` };
 }
 
+/** « Obtenu » pour un Dofus, « fait » pour un donjon, « faite » pour une quête ou une série. */
+const doneText = (row: Row, c: Cell) => (c.status !== 'faite' ? undefined : row.goal?.kind === 'dofus' ? 'obtenu' : row.dungeon !== undefined ? 'fait' : undefined);
+
 export function Board({ onFill }: { onFill: () => void }) {
   const app = useApp();
   const { views, world, graph, alone, store } = app;
@@ -94,7 +97,9 @@ export function Board({ onFill }: { onFill: () => void }) {
   const shown = together ? table.filter((r) => r.cells.every(ready)) : table;
   const counts = views.map((_, i) => table.filter((r) => r.cells[i].status === 'faite').length);
   const best = Math.max(0, ...counts);
-  const late = !alone && section !== 'metiers' && section !== 'cote' && views.length > 1 ? views.filter((_, i) => counts[i] < best && counts[i] === Math.min(...counts)) : [];
+  // « En retard » n'aide que s'il désigne une minorité : un seul personnage en avance n'en met pas quatre en retard
+  const lowest = !alone && section !== 'metiers' && section !== 'cote' && views.length > 1 ? views.filter((_, i) => counts[i] < best && counts[i] === Math.min(...counts)) : [];
+  const late = lowest.length <= views.length / 2 ? lowest : [];
   const blank = views.filter((v) => !v.progress.done.length && !v.progress.dofus.length);
 
   return (
@@ -166,7 +171,7 @@ export function Board({ onFill }: { onFill: () => void }) {
                           {cells.map((c, i) => (
                             <td key={views[i].hero.id}>
                               <button className="cell" aria-expanded={isOpen && open.char === views[i].hero.id} onClick={() => setOpen(isOpen && open.char === views[i].hero.id ? null : { row: row.key, char: views[i].hero.id })}>
-                                <Status value={c.status} />
+                                <Status value={c.status} text={doneText(row, c)} />
                                 {c.text && <small>{c.text}</small>}
                               </button>
                             </td>
@@ -233,7 +238,7 @@ function CellDetail({ row, view, cell }: { row: Row; view: CharView; cell: Cell 
       <div className="row">
         {!alone && <Avatar id={id} />}
         <b>{row.label}</b>
-        <Status value={cell.status} />
+        <Status value={cell.status} text={doneText(row, cell)} />
         {path && path.remaining.length > 0 && <span className="small muted">{plural(path.remaining.length, 'quête')} à faire sur {path.total}</span>}
       </div>
       {next && (

@@ -5,7 +5,7 @@ import type { GameData } from './engine/types';
 import { CharView, emptyProgress, parisDate, provenOpen } from './logic/progress';
 import { QuestGraph } from './logic/questGraph';
 import { World } from './logic/world';
-import { APP_VERSION, loadGameData } from './platform';
+import { APP_VERSION, isDesktop, loadGameData } from './platform';
 import { loadStore, useStore, type Loaded } from './store';
 import { SessionPage } from './ui/Session';
 import { TeamPage } from './ui/Team';
@@ -69,11 +69,26 @@ function useGameDate(): string {
   return date;
 }
 
+/** Version du jeu dont la base est prête en ligne, si elle est plus récente. Sans connexion, rien ne s'affiche. */
+function useNewerData(data: GameData): string | null {
+  const [found, setFound] = useState<{ version: string; generatedAt: string } | null>(null);
+  useEffect(() => {
+    if (!isDesktop()) return;
+    window.grimoire!.latestData().then(
+      (r) => r.ok && setFound(r),
+      () => undefined,
+    );
+  }, []);
+  return found && Date.parse(found.generatedAt) > Date.parse(data.generatedAt) ? found.version : null;
+}
+
 function Shell({ data, setData, loaded }: { data: GameData; setData: (d: GameData) => void; loaded: Loaded }) {
   const { store, update, undo, undoLabel } = useStore(loaded);
   const [where, setWhere] = useState<{ page: PageId; tab?: string; n: number }>({ page: 'session', n: 0 });
   const [notice, setNotice] = useState(loaded.notice);
   const date = useGameDate();
+  const newer = useNewerData(data);
+  const [later, setLater] = useState(false);
   const server = serveur(store.settings.server);
 
   const { world, graph } = useMemo(() => {
@@ -156,6 +171,19 @@ function Shell({ data, setData, loaded }: { data: GameData; setData: (d: GameDat
               <button className="btn sm" onClick={() => setNotice(undefined)}>
                 Compris
               </button>
+            </div>
+          )}
+          {newer && !later && where.page !== 'reglages' && (
+            <div className="callout notice" role="status">
+              <span>Les données de Dofus {newer} sont prêtes. La mise à jour prend quelques secondes.</span>
+              <span className="row">
+                <button className="btn sm primary" onClick={() => go('reglages', 'donnees')}>
+                  Voir
+                </button>
+                <button className="btn sm" onClick={() => setLater(true)}>
+                  Plus tard
+                </button>
+              </span>
             </div>
           )}
           {where.page === 'session' && <SessionPage />}

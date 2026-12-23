@@ -111,6 +111,17 @@ describe('fichier de sauvegarde', () => {
     expect(readdirSync(dir).sort()).toEqual(['copies', 'sauvegarde.json']);
   });
 
+  it('ne garde pas deux fois la même copie après une reprise', () => {
+    const box = new SaveBox(dir);
+    box.save(text(30), T0);
+    box.save(text(60), T0 + 11 * MIN);
+    writeFileSync(box.file, 'abîmé');
+    const again = new SaveBox(dir);
+    again.load(T0 + 30 * MIN);
+    again.save(text(90), T0 + 31 * MIN);
+    expect(again.list()).toHaveLength(1);
+  });
+
   it('garde au plus 5 copies, dont des jours précédents', () => {
     const box = new SaveBox(dir);
     for (let d = 0; d < 6; d++) for (let i = 0; i < 6; i++) box.save(text(30 + i), T0 + d * 1440 * MIN + i * 15 * MIN);
