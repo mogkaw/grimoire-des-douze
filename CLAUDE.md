@@ -57,6 +57,8 @@ Si une demande de John casse une de ces règles : le lui dire et proposer autre 
 - `src/pipeline` : transforme les fichiers bruts de dofusdude en une base compacte. Tourne dans GitHub Actions, plus chez le joueur.
 - `src/ui` : écrans React. Cinq entrées de menu : Ma session, Mon équipe, Objectifs, Combat, Réglages.
 - `electron` : fenêtre, sauvegardes sur disque (`saves.ts`), téléchargement de la base (`base-update.ts`), mise à jour de l'appli.
+- `tests` : `quetes` (conditions, graphe, progression), `plan` (plan et session), `sauvegardes`, `base` (données), `engine` (combat).
+  `tests/fixtures/sauvegarde-v0.1.0.json` est un vrai enregistrement de la v0.1.0 : il doit toujours s'ouvrir.
 - `.github/workflows` : `build.yml` (installateur, sur étiquette `v…`), `donnees.yml` (base du jeu, chaque jour).
 
 ## Commandes
@@ -74,6 +76,7 @@ npm run dist:win       # installateur Windows dans release/
 ```
 
 Sous Windows, travailler dans un dossier au chemin court : au-delà de 260 caractères, esbuild et Electron ne se lancent pas.
+Pour tester la mise à jour des données sans rien publier : `GRIMOIRE_BASE_ESSAI=http://127.0.0.1:<port>` avec un petit serveur local.
 Pour tester l'appli à la main, toujours passer par `npm run app` : ce profil séparé ne touche pas à la vraie sauvegarde de John.
 
 ## Raccourcis de John

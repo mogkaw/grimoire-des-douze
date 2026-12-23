@@ -1,65 +1,100 @@
+<p align="center"><img src="docs/logo-grimoire.png" alt="Le Grimoire des Douze" width="520"></p>
+
 # Le Grimoire des Douze
 
-Assistant de combat et d'optimisation pour **Dofus 3** : rotations de sorts qui font le plus de dégâts (seul ou en équipe),
-combos entre classes et meilleur élément contre chaque monstre.
+Le copilote de session des joueurs de **Dofus 3**. Il répond à une question :
 
-Outil indépendant, non affilié à Ankama. Il ne touche jamais au jeu : pas de lecture de la mémoire ou du réseau du client,
-rien d'affiché par-dessus le jeu, aucune action automatisée. Les caractéristiques sont saisies à la main.
+> « J'ai 1 h 30, voici mes personnages : je fais quoi, dans quel ordre, et qu'est-ce que je dois préparer ? »
 
-## Ce que fait la v0.1
+Gratuit, sans publicité, sans compte. Outil indépendant, **non affilié à Ankama**.
 
-- **Personnages** : classe, niveau, caractéristiques de la fiche, variantes de sorts. Import et export en fichier.
-- **Équipes** : jusqu'à 8 personnages, dans l'ordre d'initiative.
-- **Combat** : monstres (recherche ou donjon), placement sur une grille isométrique, murs et trous.
-- **Rotations** : top 3 expliqué, sur 1 à 4 tours, moyenne avec critiques, sans critique et tout en critique. Portée, lancer en
-  ligne, ligne de vue, PA, relances, lancers par tour et par cible, bonus, états, modificateurs de sorts, sous-sorts et effets
-  différés sont lus dans les données du jeu.
-- **Combos** : sorts de soutien des classes de l'équipe et gain de dégâts mesuré pour chaque allié.
-- **Données** : mise à jour en un clic après un patch, et fichier « Notes de patch pour Claude ».
-- **Retours** : lien vers le formulaire, signalement d'écart de dégâts et proposition de combo.
+## Télécharger
 
-Ce qui n'est pas encore simulé est indiqué sous chaque sort et résumé par classe (page Personnages). Voir `JOURNAL.md`.
+**Le seul lien officiel : <https://github.com/mogkaw/grimoire-des-douze/releases/latest>**
 
-## Installer (testeurs)
+Des copies piégées d'outils Dofus ont déjà circulé. Ne télécharge jamais le Grimoire ailleurs (Discord, vidéo, autre site),
+et l'appli ne te demandera **jamais** ton identifiant, ton mot de passe ou un code Ankama.
 
-1. Va dans l'onglet **Releases** du projet GitHub et télécharge `Grimoire-des-Douze-Setup-x.y.z.exe`.
-2. Lance l'installateur. Windows peut afficher « Windows a protégé votre ordinateur » (l'appli n'est pas signée) :
-   clique sur **Informations complémentaires** puis **Exécuter quand même**.
-3. Les mises à jour de l'appli s'installent ensuite automatiquement.
+1. Télécharge `Grimoire-des-Douze-Setup-x.y.z.exe`.
+2. Vérifie le fichier (conseillé). Ouvre PowerShell dans le dossier du téléchargement et tape :
+   ```powershell
+   Get-FileHash .\Grimoire-des-Douze-Setup-*.exe
+   ```
+   Le résultat doit être le même que l'empreinte SHA-256 écrite sur la page de la version. Sinon, supprime le fichier.
+3. Lance l'installateur. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée :
+   clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+Les mises à jour suivantes s'installent toutes seules.
+
+## Ce que fait la v0.2
+
+- **Ma session** : tu choisis ton temps, qui joue et ton envie. L'appli propose 3 à 7 activités dans l'ordre : où aller
+  (bouton qui copie `/travel x,y`), pourquoi, quoi avoir sur soi pour toute l'équipe, durée estimée. Boutons « Fait »,
+  « Pas envie » et « Bloqué », chronomètre facultatif, bilan en fin de session.
+- **Mon équipe** : tableau des Dofus, séries de quêtes, donjons, métiers, alignement, quêtes du jour et de la semaine. Un clic
+  sur une case bloquée dit ce qui manque. Saisie rapide : l'appli déduit les quêtes obligatoires déjà faites, et pose la
+  question quand il y a un choix.
+- **Objectifs** : le chemin restant vers un Dofus, une série ou un donjon, dans l'ordre, pour chaque personnage.
+- **Combat** : placement, meilleures rotations de sorts et combos d'équipe.
+- **Réglages** : serveur, sauvegardes (5 copies de secours, export, import), données du jeu, retours.
+
+Les durées sont des **estimations**. Une condition que l'appli ne sait pas lire s'affiche « à vérifier en jeu ».
+Ce qui n'est pas encore simulé en combat est indiqué sous chaque sort.
+
+Prochaines versions : liste de courses, lien entre un donjon du plan et l'écran de combat, vue compacte (v0.3), puis constructeur
+de stuff.
+
+## Ce que l'appli ne fait jamais
+
+Elle fonctionne de la même façon sur un PC où Dofus n'est pas installé. Elle ne lit ni la mémoire, ni les fichiers, ni l'écran, ni le
+réseau du jeu. Elle n'envoie aucun clic ni aucune touche, ne touche pas aux fenêtres du jeu et n'affiche rien par-dessus.
+Elle ne contient aucune image extraite du jeu. C'est toi qui lui dis où tu en es.
+
+Tes sauvegardes restent sur ton PC. L'appli se connecte seulement à GitHub, pour chercher les mises à jour.
 
 ## Publier une nouvelle version (John)
 
-1. Mettre à jour `version` dans `package.json` (ex. `0.2.0`).
-2. Créer une étiquette `v0.2.0` sur GitHub (ou demander à Claude de le faire).
-3. GitHub Actions télécharge les dernières données du jeu, lance les tests, fabrique l'installateur Windows et le publie dans
-   les Releases. Les testeurs reçoivent la mise à jour au prochain lancement.
+1. Changer `version` dans `package.json` (ex. `0.2.0`).
+2. Créer l'étiquette `v0.2.0` sur GitHub. **Tous les testeurs reçoivent alors la mise à jour.**
+3. GitHub Actions lance les tests, fabrique l'installateur, le publie et ajoute son empreinte SHA-256 à la page de la version.
+
+Pour fabriquer un installateur sans rien publier : onglet **Actions**, « Installateur Windows », **Run workflow**.
+
+### Données du jeu
+
+Chaque jour, la tâche « Données du jeu » cherche une nouvelle version de Dofus. Si elle en trouve une, elle construit une base
+d'environ 1 Mo, lance les tests et la publie dans la release `donnees`. Cette release n'est pas une version de l'appli : elle ne
+doit **jamais** être marquée « latest ». Après 60 jours sans activité sur le dépôt, GitHub met les tâches quotidiennes en pause :
+il suffit de les réactiver dans l'onglet **Actions**.
 
 ## Développer
 
 ```bash
 npm install
+npm run dev           # interface dans le navigateur
+npm test              # tous les tests
+npm run typecheck     # vérification TypeScript
+npm run app           # appli de bureau avec un profil d'essai
 npm run data:latest   # télécharge les données du jeu et reconstruit data/game-data.json
-npm run dev           # interface dans le navigateur (données incluses)
-npm test              # tests du moteur
-npm run build         # interface + processus Electron
+npm run rapport       # rapport de lecture des conditions des quêtes
 npm run dist:win      # installateur Windows (sur Windows)
-npm run build:preview # page HTML autonome (préversion à partager)
 ```
 
-Structure :
+Sous Windows, place le dossier à un chemin court. L'architecture et les règles du projet sont dans [CLAUDE.md](CLAUDE.md), les
+choix et les erreurs dans [JOURNAL.md](JOURNAL.md), la lecture des conditions dans
+[docs/rapport-conditions.md](docs/rapport-conditions.md).
 
-- `src/engine` : moteur (formule de dégâts, grille, simulation des sorts, optimiseur, combos, couverture).
-- `src/pipeline` : transformation des fichiers bruts du jeu (projet communautaire dofusdude) en base compacte.
-- `src/ui` : interface React.
-- `electron` : appli de bureau (fenêtre, mise à jour des données, mise à jour automatique).
-- `JOURNAL.md` : erreurs rencontrées, hypothèses à vérifier et bonnes idées.
+## Données, crédits et licence
+
+- Les données du jeu viennent des fichiers publiés par le projet communautaire
+  [dofusdude/dofus3-main](https://github.com/dofusdude/dofus3-main), sous licence GPL-3.0. Merci à eux.
+- Le nombre de combats à faire seul est relevé à la main, page par page, sur
+  [Dofus pour les Noobs](https://www.dofuspourlesnoobs.com). Aucun texte de guide n'est recopié : l'appli met des liens.
+- Les fiches de quêtes s'ouvrent sur [DofusDB](https://dofusdb.fr).
+- DOFUS, ses noms et ses textes appartiennent à Ankama.
+- Licence du code : à choisir par John. Proposition : GPL-3.0 ou ultérieure (voir [docs/licence.md](docs/licence.md)).
 
 ## Formulaire de retour (Google Form conseillé)
 
-Questions suggérées : pseudo (facultatif) · type de retour (bug, écart de dégâts, idée, combo) · texte copié depuis l'appli ·
-version de l'appli · capture d'écran (facultatif). Colle ensuite le lien du formulaire dans la page **Retours** de l'appli.
-
-## Données
-
-Les données du jeu viennent des fichiers publiés par le projet communautaire
-[dofusdude/dofus3-main](https://github.com/dofusdude/dofus3-main). DOFUS est une marque d'Ankama.
+Questions suggérées : pseudo (facultatif) · type de retour (bug, écart de dégâts, plan bizarre, idée, combo) · texte copié depuis
+l'appli · version de l'appli · capture d'écran (facultatif). Colle ensuite le lien dans **Réglages → Retours**.

@@ -1,6 +1,52 @@
 JOURNAL DES ERREURS ET BONNES IDÉES — Le Grimoire des Douze
 (tenu à jour à chaque version : ce qui a coincé, comment c'est réglé, ce qu'il reste à vérifier)
 
+━━ v0.2.0 — 24 décembre 2026 — données Dofus 3.8.4.9 ━━
+
+CE QUI CHANGE
+• L'appli devient un copilote de session : temps disponible + personnages + envie = un plan de 3 à 7 activités.
+• Nouveaux écrans : Ma session, Mon équipe (tableau et saisie rapide), Objectifs. Rotations, combos et placement sont dans Combat.
+• 20 classes, dont la Bellaphone. 1 998 quêtes, 1 082 succès, 207 donjons, Almanax jusqu'au 15 décembre 2027.
+• Sauvegarde dans un fichier avec 5 copies de secours. Les personnages de la v0.1.0 sont repris automatiquement.
+• Données du jeu : un fichier d'environ 1 Mo au lieu de 218 Mo à transformer sur le PC du joueur.
+
+CHOIX
+• Trois réponses possibles à une condition : remplie, manquante, « à vérifier en jeu ». La dernière n'est jamais comptée comme remplie.
+• Certaines quêtes dépendent d'un réglage du serveur que les fichiers n'expliquent pas (code « Sc »). Un clic sur « C'est bon chez moi »
+  suffit pour toute l'équipe, car le serveur est le même. Une quête déjà faite derrière ce réglage vaut aussi réponse.
+• Un seul personnage en avance ne met pas les autres « en retard » : la mention désigne la moitié de l'équipe au plus.
+• « Pas envie » vaut pour la session, « Bloqué » met de côté jusqu'à ce que le joueur le retire.
+• Une quête longue peut être coupée en plusieurs sessions. Un donjon, jamais.
+• Le chronomètre corrige les durées peu à peu. Il ignore un arrêt immédiat et limite l'effet d'un oubli.
+• Serveurs monocomptes : liste écrite à la main dans l'appli, à tenir à jour.
+• Le grand logo n'est plus affiché : fond blanc sur thème sombre, et il parle encore d'« assistant de combat ». Il reste sur la page du projet.
+
+ERREURS RENCONTRÉES ET CORRECTIONS
+• Au premier vrai lancement, l'appli plantait alors que tous les tests passaient : deux fichiers du programme s'attendaient l'un l'autre.
+  → Séparés. Leçon : toujours lancer la vraie appli avant de dire « terminé ».
+• Ce plantage avait aussi écrit des fichiers de cache dans le vrai dossier de l'appli (aucune sauvegarde touchée).
+  → Le dossier d'essai est maintenant imposé avant le démarrage.
+• « J'ai 30 min de plus » n'ajoutait rien quand le plan comptait déjà 7 activités. → Corrigé, avec un test.
+• Après une reprise de sauvegarde, la même copie de secours était gardée deux fois. → Une copie identique n'est plus refaite.
+• Une version du jeu est parfois publiée avec une partie des fichiers seulement (vu sur la 3.8.3.7). → On prend la dernière version complète.
+• Sous Windows, un dossier de projet au chemin trop long empêche les outils de se lancer. → Travailler dans un chemin court.
+• Fenêtre étroite : menus et listes débordaient. → L'appli tient maintenant jusqu'à 360 px de large.
+
+LIMITES CONNUES
+• Durées : ordres de grandeur choisis à la main (src/content/durees.ts), pas des mesures.
+• Combats à faire seul : les fichiers du jeu ne les indiquent pas. 34 quêtes sont renseignées à la main, avec leur source.
+  Les autres affichent « non renseigné ».
+• Conditions : 87,5 % des quêtes sont entièrement comprises. Codes sans explication connue : Sc, BT, Sv, Nf (docs/rapport-conditions.md).
+• 76 donjons n'ont pas de succès « terminé » dans les fichiers : l'appli ne peut pas savoir s'ils ont déjà été faits.
+• Bellaphone : environ deux tiers des effets de ses sorts sont simulés. Le détail est sous chaque sort.
+• Kamas : seules les récompenses de quête sont comptées. Les prix de l'hôtel de vente ne sont pas dans les fichiers.
+• La tâche quotidienne de GitHub se met en pause après 60 jours sans activité sur le projet : la réactiver dans l'onglet Actions.
+
+BONNES IDÉES À GARDER
+• Regrouper par lieu après avoir choisi, pas avant : le trajet compte, mais il ne décide pas à la place du joueur.
+• Demander aux testeurs leurs durées réelles : c'est la donnée qui manque le plus.
+• Demander aux testeurs quelles quêtes ont un combat à faire seul, avec la source.
+
 ━━ v0.1.0 — 20 novembre 2026 — données Dofus 3.7.14.18 ━━
 
 ERREURS RENCONTRÉES ET CORRECTIONS
