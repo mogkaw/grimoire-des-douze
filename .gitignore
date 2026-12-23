@@ -5,3 +5,5 @@ dist-preview/
 release/
 raw/
 *.log
+.profil-test/
+out/

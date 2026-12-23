@@ -1,94 +1,146 @@
-// État de l'appli enregistré sur l'ordinateur (localStorage).
+// État de l'appli : chargé au démarrage, puis enregistré dans un fichier à chaque changement.
+// Le fichier et ses copies de secours sont gérés par electron/saves.ts ; le format par src/logic/saves.ts.
 
-import { useCallback, useEffect, useState } from 'react';
-import type { Cell, Board } from './engine/grid';
-import { makeBoard } from './engine/grid';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character, Team } from './engine/types';
+import { makeBoard } from './engine/grid';
+import { mergeImport, parseSave, V1_KEY, writeSave } from './logic/saves';
+import { defaultStore, type AppStore, type SceneAlly, type SceneEnemy } from './logic/state';
+import { APP_VERSION } from './platform';
 
-export interface SceneAlly {
-  charId: string;
-  cell: Cell;
+export { defaultStore } from './logic/state';
+export type { AppStore, Scene, SceneAlly, SceneEnemy, Settings } from './logic/state';
+
+/** Préversion web seulement : pas de fichier, le navigateur garde la sauvegarde. */
+const WEB_KEY = 'grimoire-des-douze:v2';
+const UNDO_MAX = 30;
+
+export interface Loaded {
+  store: AppStore;
+  notice?: string;
+  /** Sauvegarde écrite par une appli plus récente : rien n'est enregistré. */
+  readOnly?: boolean;
 }
 
-export interface SceneEnemy {
-  uid: string;
-  monsterId: number;
-  grade: number;
-  cell: Cell;
-}
+const fr = (iso: string) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
-export interface Scene {
-  board: Board;
-  allies: SceneAlly[];
-  enemies: SceneEnemy[];
-  dungeonId?: number;
-}
-
-export interface Settings {
-  feedbackUrl: string;
-  beamWidth: number;
-}
-
-export interface AppStore {
-  characters: Character[];
-  teams: Team[];
-  activeTeamId?: string;
-  scene: Scene;
-  settings: Settings;
-}
-
-const KEY = 'grimoire-des-douze:v1';
-
-export const defaultStore = (): AppStore => ({
-  characters: [],
-  teams: [],
-  scene: { board: makeBoard(15, 15), allies: [], enemies: [] },
-  settings: { feedbackUrl: '', beamWidth: 80 },
-});
-
-function read(): AppStore {
+/** Reprend la sauvegarde de la v0.1.0 (localStorage), sans jamais la modifier. */
+function fromV1(): Loaded {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return defaultStore();
-    const parsed = JSON.parse(raw) as Partial<AppStore>;
-    const d = defaultStore();
-    return { ...d, ...parsed, settings: { ...d.settings, ...(parsed.settings ?? {}) }, scene: { ...d.scene, ...(parsed.scene ?? {}) } };
+    raw = localStorage.getItem(V1_KEY);
   } catch {
-    return defaultStore();
+    /* stockage indisponible */
   }
+  if (!raw) return { store: defaultStore() };
+  const p = parseSave(raw);
+  if (!p.ok) return { store: defaultStore(), notice: "La sauvegarde de l'ancienne version est illisible. Elle n'a pas été effacée : signale-le dans Réglages › Retours." };
+  const n = p.store.characters.length;
+  return { store: p.store, notice: n ? `${n > 1 ? `Tes ${n} personnages ont été repris` : 'Ton personnage a été repris'} de l'ancienne version.` : undefined };
 }
 
-export function useStore() {
-  const [store, setStore] = useState<AppStore>(read);
+export async function loadStore(): Promise<Loaded> {
+  if (!window.grimoire) {
+    const p = parseSave(localStorage.getItem(WEB_KEY));
+    return p.ok ? { store: p.store } : fromV1();
+  }
+  const r = await window.grimoire.loadSave();
+  if (r.problem === 'trop-recente')
+    return { store: defaultStore(), readOnly: true, notice: "Ta sauvegarde vient d'une version plus récente de l'appli. Rien n'est effacé : installe la dernière version pour la retrouver. En attendant, rien ne sera enregistré." };
+  const p = parseSave(r.text);
+  if (p.ok) return { store: p.store, notice: r.restoredFrom ? `Ta sauvegarde était abîmée. L'appli a repris la copie du ${fr(r.restoredFrom)}.` : undefined };
+  const old = fromV1();
+  if (r.problem === 'perdue') return { ...old, notice: "Ta sauvegarde est illisible et aucune copie n'a pu la remplacer. Le fichier abîmé a été gardé (Réglages › Sauvegarde)." };
+  return old;
+}
+
+interface UndoStep {
+  label: string;
+  store: AppStore;
+}
+
+export interface StoreApi {
+  store: AppStore;
+  /** `undo` : nom de l'action, si elle doit pouvoir être annulée. */
+  update: (fn: (s: AppStore) => AppStore, undo?: string) => void;
+  undoLabel?: string;
+  undo: () => void;
+}
+
+export function useStore(loaded: Loaded): StoreApi {
+  const [store, setStore] = useState<AppStore>(loaded.store);
+  const [steps, setSteps] = useState<UndoStep[]>([]);
+  const cur = useRef(store);
+  const dirty = useRef(false);
+
+  const write = useCallback(
+    (now: boolean) => {
+      if (loaded.readOnly || !dirty.current) return;
+      dirty.current = false;
+      const text = writeSave(cur.current, APP_VERSION, new Date());
+      if (!window.grimoire) {
+        try {
+          localStorage.setItem(WEB_KEY, text);
+        } catch {
+          /* stockage indisponible : on continue en mémoire */
+        }
+      } else if (now) window.grimoire.writeSaveNow(text);
+      else void window.grimoire.writeSave(text);
+    },
+    [loaded.readOnly],
+  );
+
+  // Première ouverture après la v0.1.0 : la reprise est enregistrée tout de suite
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(store));
-    } catch {
-      /* stockage indisponible : on continue en mémoire */
-    }
-  }, [store]);
-  const update = useCallback((fn: (s: AppStore) => AppStore) => setStore((s) => fn(s)), []);
-  return [store, update] as const;
+    if (loaded.store.characters.length) dirty.current = true;
+    write(false);
+  }, [loaded, write]);
+
+  useEffect(() => {
+    const t = setTimeout(() => write(false), 400);
+    return () => clearTimeout(t);
+  }, [store, write]);
+
+  useEffect(() => {
+    const flush = () => write(true);
+    window.addEventListener('beforeunload', flush);
+    return () => window.removeEventListener('beforeunload', flush);
+  }, [write]);
+
+  const set = useCallback((next: AppStore) => {
+    cur.current = next;
+    dirty.current = true;
+    setStore(next);
+  }, []);
+
+  const update = useCallback(
+    (fn: (s: AppStore) => AppStore, undo?: string) => {
+      const before = cur.current;
+      const next = fn(before);
+      if (next === before) return;
+      if (undo) setSteps((l) => [...l.slice(1 - UNDO_MAX), { label: undo, store: before }]);
+      set(next);
+    },
+    [set],
+  );
+
+  const undo = useCallback(() => {
+    const last = steps[steps.length - 1];
+    if (!last) return;
+    setSteps(steps.slice(0, -1));
+    // Seule la progression revient en arrière : une fiche corrigée entre-temps ne bouge pas
+    const { progress, session, goals, openContent, timings, history } = last.store;
+    set({ ...cur.current, progress, session, goals, openContent, timings, history });
+  }, [steps, set]);
+
+  return { store, update, undo, undoLabel: steps[steps.length - 1]?.label };
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
-export function exportStore(s: AppStore): string {
-  return JSON.stringify({ format: 'grimoire-des-douze', version: 1, characters: s.characters, teams: s.teams }, null, 2);
-}
-
-export function importStore(s: AppStore, text: string): AppStore {
-  const parsed = JSON.parse(text);
-  if (parsed.format !== 'grimoire-des-douze') throw new Error("Ce fichier ne vient pas du Grimoire des Douze");
-  const chars: Character[] = parsed.characters ?? [];
-  const teams: Team[] = parsed.teams ?? [];
-  const known = new Set(s.characters.map((c) => c.id));
-  return {
-    ...s,
-    characters: [...s.characters, ...chars.filter((c) => !known.has(c.id))],
-    teams: [...s.teams, ...teams.filter((t) => !s.teams.some((x) => x.id === t.id))],
-  };
-}
+/** Export complet : personnages, équipes, progression, objectifs, réglages, bilans. */
+export const exportStore = (s: AppStore): string => writeSave(s, APP_VERSION, new Date());
+export const importStore = mergeImport;
 
 /** Exemple prêt à l'emploi pour découvrir l'appli (valeurs fictives). */
 export function exampleStore(
