@@ -8,6 +8,14 @@ name: Données du jeu
 on:
   schedule:
     - cron: '17 5 * * *'
+  # Le code qui fabrique la base a changé : la base publiée doit être refaite
+  push:
+    branches: [main]
+    paths:
+      - 'src/pipeline/**'
+      - 'scripts/fetch-data.ts'
+      - 'scripts/base-*.ts'
+      - '.github/workflows/donnees.yml'
   workflow_dispatch:
     inputs:
       force:
@@ -38,7 +46,7 @@ jobs:
         id: check
         run: npx tsx scripts/base-check.ts
         env:
-          FORCE: ${{ inputs.force || false }}
+          FORCE: ${{ inputs.force || github.event_name == 'push' }}
       - name: Construire la base
         if: steps.check.outputs.needed == 'true'
         run: npx tsx scripts/fetch-data.ts
