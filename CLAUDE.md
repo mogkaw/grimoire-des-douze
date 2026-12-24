@@ -76,6 +76,8 @@ npm run dist:win       # installateur Windows dans release/
 ```
 
 Sous Windows, travailler dans un dossier au chemin court : au-delà de 260 caractères, esbuild et Electron ne se lancent pas.
+Avant une étiquette `v…` (accord de John obligatoire) : réécrire `build/release-notes.md`, ce sont les notes que lisent les testeurs.
+
 Pour tester la mise à jour des données sans rien publier : `GRIMOIRE_BASE_ESSAI=http://127.0.0.1:<port>` avec un petit serveur local.
 Accès à Internet dans `electron/` : toujours `net.fetch`, jamais `fetch` (sinon Avast et les antivirus du même genre bloquent la connexion).
 

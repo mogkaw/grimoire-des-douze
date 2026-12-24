@@ -42,6 +42,9 @@ ERREURS RENCONTRÉES ET CORRECTIONS
   d'Electron (net.fetch), qui lit les certificats de Windows. Leçon : essayer aussi l'appli installée, lancée comme le ferait un joueur.
 • Tout premier lancement avec Avast : une copie de l'appli tourne d'abord, s'arrête, puis la vraie s'ouvre 20 secondes après (sans doute
   l'examen d'un programme inconnu). Les lancements suivants sont immédiats. → Testeurs prévenus dans les notes de version et le README.
+• La publication de la v0.2.0 a créé deux pages sur GitHub, avec les fichiers partagés entre les deux : aucun testeur ne pouvait se mettre à
+  jour. → Fichiers réunis sur une page, doublon passé en brouillon. La publication se fait maintenant en une seule fois, en brouillon
+  jusqu'à ce que tout soit en place.
 • Fenêtre étroite : menus et listes débordaient. → L'appli tient maintenant jusqu'à 360 px de large.
 
 LIMITES CONNUES
