@@ -63,6 +63,9 @@ export const parisDate = (d = new Date()): string => new Intl.DateTimeFormat('sv
 
 const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
 
+/** Semaine de jeu : elle commence le mardi, jour où toutes les quêtes hebdomadaires reviennent (note de mise à jour 2.16). */
+const gameWeek = (iso: string) => Math.floor((dayNumber(iso) - 5) / 7); // le jour 5 (6 janvier 1970) est un mardi
+
 /** Une condition « Sc » est un réglage du serveur : elle vaut pour tous les personnages. */
 export const isServerWide = (raw: string) => raw.startsWith('Sc');
 
@@ -105,7 +108,7 @@ export class CharView {
     if (!q || !last) return false;
     const gap = dayNumber(this.opts.date) - dayNumber(last);
     if (gap < 0) return true;
-    return q.rep === 1 ? gap < 1 : q.rep === 2 ? gap < 7 : q.rep === 3 ? gap < 300 : false;
+    return q.rep === 1 ? gap < 1 : q.rep === 2 ? gameWeek(this.opts.date) === gameWeek(last) : q.rep === 3 ? gap < 300 : false;
   }
 
   achievement(id: number): boolean {

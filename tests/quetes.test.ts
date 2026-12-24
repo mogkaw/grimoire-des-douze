@@ -159,4 +159,17 @@ describe('progression', () => {
     next.opts.date = '2026-12-25';
     expect(next.status(1)).toBe('disponible');
   });
+
+  it('une quête de la semaine revient le mardi, pas sept jours après la dernière fois', () => {
+    const { graph: g } = smallWorld([quest(1, '', undefined, { rep: 2 })]);
+    const p = finishQuest(hero('a', 8, 200, undefined, g), 1).progress; // faite le jeudi 24 décembre 2026
+    const on = (date: string) => {
+      const v = hero('a', 8, 200, p, g);
+      v.opts.date = date;
+      return v.status(1);
+    };
+    expect(on('2026-12-24')).toBe('faite');
+    expect(on('2026-12-28')).toBe('faite'); // lundi
+    expect(on('2026-12-29')).toBe('disponible'); // mardi, cinq jours après
+  });
 });

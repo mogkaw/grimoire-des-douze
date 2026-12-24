@@ -18,10 +18,14 @@ CHOIX
 • « Pas envie » vaut pour la session, « Bloqué » met de côté jusqu'à ce que le joueur le retire.
 • Une quête longue peut être coupée en plusieurs sessions. Un donjon, jamais.
 • Le chronomètre corrige les durées peu à peu. Il ignore un arrêt immédiat et limite l'effet d'un oubli.
+• Quêtes de la semaine : elles reviennent toutes le mardi (note de mise à jour 2.16, confirmée par des joueurs), et non sept jours après la
+  dernière fois comme l'appli le comptait d'abord. L'heure exacte n'est pas connue : l'appli compte à partir de minuit.
 • Serveurs monocomptes : liste écrite à la main dans l'appli, à tenir à jour.
 • Classes : 20 pictogrammes dessinés pour le Grimoire (épée, cœur, goutte, lance…), avec des couleurs familières aux joueurs. Les logos et
   portraits officiels appartiennent à Ankama : la question leur est posée dans le message de présentation. S'ils acceptent par écrit, seul
   le fichier src/ui/ClassIcon.tsx est à changer.
+• Contrôle du 24/12/2026 sur Dofus pour les Noobs : 16 quêtes et 3 donjons, toutes les positions de départ sont justes, un seul prérequis
+  diffère (« Le tour de guet » : le site dit « avoir lancé La vie de Château », les fichiers du jeu disent « Le pic qui glace » finie).
 • Le grand logo n'est plus affiché : fond blanc sur thème sombre, et il parle encore d'« assistant de combat ». Il reste sur la page du projet.
 
 ERREURS RENCONTRÉES ET CORRECTIONS

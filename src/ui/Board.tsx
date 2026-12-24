@@ -75,7 +75,7 @@ export function Board({ onFill }: { onFill: () => void }) {
       return [...world.quests.values()]
         .filter((q) => (q.rep === 1 || q.rep === 2) && !q.ev && !REPETABLES_IGNOREES.has(q.id))
         .sort((a, b) => questLevel(world, b.id) - questLevel(world, a.id) || a.id - b.id)
-        .map((q) => ({ key: `q${q.id}`, label: q.name, sub: `${q.rep === 1 ? 'chaque jour' : 'chaque semaine'} · niveau ${questLevel(world, q.id)}`, quest: q.id }));
+        .map((q) => ({ key: `q${q.id}`, label: q.name, sub: `${q.rep === 1 ? 'chaque jour' : 'chaque semaine, dès le mardi'} · niveau ${questLevel(world, q.id)}`, quest: q.id }));
     return [];
   }, [section, world, graph]);
 

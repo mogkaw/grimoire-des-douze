@@ -38,7 +38,14 @@ export const COMBATS_SOLO: Record<number, [number, string]> = {
   2194: [1, dpln('protection-divine')], // Protection divine
   2195: [2, dpln('voir-le-dark-vlad-et-mourir-ou-pas')], // Voir le Dark Vlad et mourir... ou pas
 
+  // Autres quêtes relevées en vérifiant l'appli (24/12/2026)
+  1806: [3, dpln('ne-pas-payer-de-mine')], // Ne pas payer de mine
+
   // Vérifié : tous les combats se font en groupe
+  332: [0, dpln('le-roi-estitch')], // Le roi Estitch
+  1335: [0, dpln('le-tour-de-guet')], // Le tour de guet
+  1947: [0, dpln('krobe-en-bourg')], // Krobe en bourg
+  2016: [0, dpln('le-gang-des-postiches')], // Le gang des postiches
   1962: [0, dpln('balade-en-foret')], // Balade en forêt
   1467: [0, dpln('naissance-dune-vocation')], // Naissance d'une vocation
   1469: [0, dpln('les-bandits-de-cania')], // Les bandits de Cania
