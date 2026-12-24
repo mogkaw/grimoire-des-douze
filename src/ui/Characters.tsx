@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../app-context';
+import { Avatar } from './common';
 import { type Character, type CharacterStats, type Element } from '../engine/types';
 import { levelFor } from '../engine/sim';
 import { classCoverage } from '../engine/coverage';
@@ -121,6 +122,7 @@ export function Characters() {
                   setConfirmDel(false);
                 }}
               >
+                <Avatar id={c.id} size={30} />
                 <div style={{ flex: 1 }}>
                   <div>{c.name}</div>
                   <div className="small muted">

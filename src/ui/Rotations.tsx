@@ -237,7 +237,7 @@ export function Rotations() {
 
   // Aperçu sur la grille du plan ouvert
   const shown: { steps: PlanStep[] } | undefined = plans?.[open] ?? (teamRes ? { steps: teamRes.turns.flatMap((t) => t.plan.steps) } : undefined);
-  const tokens: Token[] = state.fighters.map((f) => ({ id: f.id, cell: f.cell, label: initials(f.name), team: f.team, title: f.name }));
+  const tokens: Token[] = state.fighters.map((f) => ({ id: f.id, cell: f.cell, label: initials(f.name), team: f.team, title: f.name, classId: f.classId }));
   const highlights = new Map<string, string>();
   const arrows: { from: Cell; to: Cell; color: string; label?: string }[] = [];
   if (shown) {

@@ -19,6 +19,9 @@ CHOIX
 • Une quête longue peut être coupée en plusieurs sessions. Un donjon, jamais.
 • Le chronomètre corrige les durées peu à peu. Il ignore un arrêt immédiat et limite l'effet d'un oubli.
 • Serveurs monocomptes : liste écrite à la main dans l'appli, à tenir à jour.
+• Classes : 20 pictogrammes dessinés pour le Grimoire (épée, cœur, goutte, lance…), avec des couleurs familières aux joueurs. Les logos et
+  portraits officiels appartiennent à Ankama : la question leur est posée dans le message de présentation. S'ils acceptent par écrit, seul
+  le fichier src/ui/ClassIcon.tsx est à changer.
 • Le grand logo n'est plus affiché : fond blanc sur thème sombre, et il parle encore d'« assistant de combat ». Il reste sur la page du projet.
 
 ERREURS RENCONTRÉES ET CORRECTIONS

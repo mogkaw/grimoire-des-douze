@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../app-context';
+import { Avatar } from './common';
 import { uid } from '../store';
 
 export function Teams() {
@@ -91,6 +92,7 @@ export function Teams() {
                 return (
                   <div key={id} className="list-item" style={{ cursor: 'default' }}>
                     <span className="pill gold">{i + 1}</span>
+                    <Avatar id={id} />
                     <div style={{ flex: 1 }}>
                       {c.name}
                       <span className="muted small"> · {data.classes.find((x) => x.id === c.classId)?.name}</span>

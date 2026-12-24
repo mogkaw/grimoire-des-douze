@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../app-context';
+import { Avatar } from './common';
 import { key, makeBoard, setKind, type Cell } from '../engine/grid';
 import type { MonsterDef } from '../engine/types';
 import { uid, type Scene } from '../store';
@@ -44,7 +45,7 @@ export function CombatPage() {
     ...scene.allies
       .map((a) => {
         const c = store.characters.find((x) => x.id === a.charId);
-        return c ? { id: `A:${a.charId}`, cell: a.cell, label: initials(c.name), team: 'A' as const, title: c.name } : null;
+        return c ? { id: `A:${a.charId}`, cell: a.cell, label: initials(c.name), team: 'A' as const, title: c.name, classId: c.classId } : null;
       })
       .filter((t): t is NonNullable<typeof t> => !!t),
     ...scene.enemies.map((e) => {
@@ -131,6 +132,7 @@ export function CombatPage() {
                 const placed = scene.allies.some((a) => a.charId === c.id);
                 return (
                   <div key={c.id} className="list-item" style={{ cursor: 'default' }}>
+                    <Avatar id={c.id} />
                     <span style={{ flex: 1 }}>
                       {c.name} <span className="muted small">· {data.classes.find((x) => x.id === c.classId)?.name}</span>
                     </span>

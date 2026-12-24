@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../app-context';
 import { emptyStats } from '../engine/types';
 import { uid } from '../store';
+import { ClassBadge } from './ClassIcon';
 
 export function AddHeroForm({ onDone }: { onDone?: (id: string) => void }) {
   const { data, update } = useApp();
@@ -42,20 +43,20 @@ export function AddHeroForm({ onDone }: { onDone?: (id: string) => void }) {
           <input type="text" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="field">
-          Classe
-          <select value={classId} onChange={(e) => setClassId(e.target.value ? Number(e.target.value) : '')}>
-            <option value="">Choisir…</option>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
           Niveau
           <input type="number" min={1} max={200} value={level} onChange={(e) => setLevel(e.target.value)} />
         </label>
+      </div>
+      <div className="field" role="group" aria-label="Classe">
+        Classe
+        <div className="class-pick">
+          {classes.map((c) => (
+            <button key={c.id} type="button" className={c.id === classId ? 'on' : ''} aria-pressed={c.id === classId} onClick={() => setClassId(c.id)}>
+              <ClassBadge classId={c.id} size={34} />
+              {c.name}
+            </button>
+          ))}
+        </div>
       </div>
       <div>
         <button className="btn primary" type="submit" disabled={!ok}>

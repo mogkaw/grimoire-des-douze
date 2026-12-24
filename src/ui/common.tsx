@@ -8,18 +8,20 @@ import type { CellStatus } from '../logic/goals';
 import { emptyProgress } from '../logic/progress';
 import { travelCommand } from '../logic/world';
 import { copyText, openExternal } from '../platform';
+import { ClassIcon, classColors, hasClassIcon } from './ClassIcon';
 import { initials } from './format';
 
-/** Couleur stable par classe, choisie par l'appli (aucune image du jeu). */
-const hue = (classId: number) => (classId * 47) % 360;
-
+/** Pastille d'un personnage : pictogramme de sa classe, et un numéro si plusieurs personnages ont la même classe. */
 export function Avatar({ id, size = 26 }: { id: string; size?: number }) {
-  const { store } = useApp();
+  const { store, data } = useApp();
   const c = store.characters.find((x) => x.id === id);
   if (!c) return null;
+  const same = store.characters.filter((x) => x.classId === c.classId);
+  const cls = data.classes.find((x) => x.id === c.classId)?.name;
   return (
-    <span className="avatar" title={c.name} style={{ width: size, height: size, fontSize: size * 0.4, background: `hsl(${hue(c.classId)} 45% 30%)`, borderColor: `hsl(${hue(c.classId)} 50% 50%)` }}>
-      {initials(c.name)}
+    <span className="avatar" title={cls && cls !== c.name ? `${c.name} · ${cls}` : c.name} style={{ width: size, height: size, fontSize: size * 0.4, ...classColors(c.classId) }}>
+      {hasClassIcon(c.classId) ? <ClassIcon classId={c.classId} size={Math.round(size * 0.66)} /> : initials(c.name)}
+      {same.length > 1 && <b className="twin">{same.indexOf(c) + 1}</b>}
     </span>
   );
 }

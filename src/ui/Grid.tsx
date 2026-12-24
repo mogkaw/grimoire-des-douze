@@ -1,5 +1,6 @@
 import type { Board, Cell } from '../engine/grid';
 import { key } from '../engine/grid';
+import { ClassIcon, hasClassIcon } from './ClassIcon';
 
 export interface Token {
   id: string;
@@ -7,6 +8,8 @@ export interface Token {
   label: string;
   team: 'A' | 'B';
   title?: string;
+  /** Affiche le pictogramme de la classe à la place des lettres. */
+  classId?: number;
 }
 
 interface Props {
@@ -93,9 +96,15 @@ export function IsoGrid({ board, tokens, highlights, selectedId, onCellClick, ar
           <g key={t.id} onClick={() => onCellClick?.(t.cell)} style={{ cursor: onCellClick ? 'pointer' : 'default' }}>
             <ellipse cx={p.x} cy={p.y} rx={16} ry={7} fill="#000" opacity={0.35} />
             <circle cx={p.x} cy={p.y - 12} r={13} fill={sel ? '#e6b85c' : col} stroke="#0f1220" strokeWidth={2} />
-            <text x={p.x} y={p.y - 8} textAnchor="middle" fontSize={11} fontWeight={700} fill="#0f1220">
-              {t.label}
-            </text>
+            {t.classId !== undefined && hasClassIcon(t.classId) ? (
+              <g transform={`translate(${p.x - 9} ${p.y - 21})`} color="#0f1220">
+                <ClassIcon classId={t.classId} size={18} />
+              </g>
+            ) : (
+              <text x={p.x} y={p.y - 8} textAnchor="middle" fontSize={11} fontWeight={700} fill="#0f1220">
+                {t.label}
+              </text>
+            )}
             <title>{t.title ?? t.label}</title>
           </g>
         );

@@ -32,6 +32,8 @@ Mes questions :
 1. Cet usage vous paraît-il conforme aux CGU, en particulier aux articles 5.2 et 13.5 ?
 2. L'utilisation de ces données (noms et textes courts) vous convient-elle ? Si ce n'est pas le cas, que dois-je retirer ?
 3. Souhaitez-vous une mention précise dans l'outil ou sur sa page ?
+4. Les classes sont aujourd'hui représentées par des pictogrammes que j'ai fait dessiner. M'autorisez-vous à afficher à la place les logos ou les
+   portraits officiels des classes ? Sans accord écrit de votre part, je garde les pictogrammes.
 
 Je retirerai ou modifierai ce que vous m'indiquerez.
 

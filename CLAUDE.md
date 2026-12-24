@@ -102,5 +102,6 @@ John colle un message de testeur. Alors :
 - Choix, erreurs rencontrées et bonnes idées : `JOURNAL.md` (il est aussi affiché dans l'appli, donc écrit pour des joueurs).
 - Vocabulaire du jeu, phrases courtes, aucun terme technique à l'écran. Chaque écran vide explique quoi faire et propose un bouton.
 - Thème sombre : utiliser les variables de `src/styles.css`.
+- Classes : pictogrammes originaux dans `src/ui/ClassIcon.tsx`. John aimerait les logos officiels : seulement avec l'accord écrit d'Ankama.
 - Avant de dire « terminé » : tests, typecheck, appli lancée pour de vrai et captures regardées.
 - Hors sujet : gestion de fenêtres, carte complète du monde, réécriture de guides, PvP, compte en ligne.
