@@ -21,7 +21,8 @@ export class BaseBox {
     readonly dir: string,
     /** Base livrée avec l'appli. */
     readonly bundled: string,
-    private readonly get: Fetch = (u, i) => fetch(u, i),
+    /** `net.fetch` d'Electron. Jamais le `fetch` de Node, qui ignore les certificats de Windows. */
+    private readonly get: Fetch,
   ) {
     mkdirSync(dir, { recursive: true });
     this.file = join(dir, 'base.json.gz');

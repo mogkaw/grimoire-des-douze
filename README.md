@@ -23,6 +23,8 @@ et l'appli ne te demandera **jamais** ton identifiant, ton mot de passe ou un co
    Le résultat doit être le même que l'empreinte SHA-256 écrite sur la page de la version. Sinon, supprime le fichier.
 3. Lance l'installateur. Windows peut afficher « Windows a protégé votre ordinateur », car l'appli n'est pas signée :
    clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+   Au premier lancement, l'antivirus peut examiner l'appli pendant une vingtaine de secondes : une fenêtre peut s'ouvrir puis se refermer.
+   Attends, l'appli s'ouvre juste après.
 
 Les mises à jour suivantes s'installent toutes seules.
 

@@ -37,11 +37,16 @@ ERREURS RENCONTRÉES ET CORRECTIONS
 • Après une reprise de sauvegarde, la même copie de secours était gardée deux fois. → Une copie identique n'est plus refaite.
 • Une version du jeu est parfois publiée avec une partie des fichiers seulement (vu sur la 3.8.3.7). → On prend la dernière version complète.
 • Sous Windows, un dossier de projet au chemin trop long empêche les outils de se lancer. → Travailler dans un chemin court.
+• La mise à jour des données échouait sur un vrai PC (« Impossible de joindre GitHub ») alors que l'essai avec un serveur local passait.
+  Avast inspecte les connexions avec son propre certificat, que le téléchargement de Node ne connaît pas. → L'appli passe par celui
+  d'Electron (net.fetch), qui lit les certificats de Windows. Leçon : essayer aussi l'appli installée, lancée comme le ferait un joueur.
+• Tout premier lancement avec Avast : une copie de l'appli tourne d'abord, s'arrête, puis la vraie s'ouvre 20 secondes après (sans doute
+  l'examen d'un programme inconnu). Les lancements suivants sont immédiats. → Testeurs prévenus dans les notes de version et le README.
 • Fenêtre étroite : menus et listes débordaient. → L'appli tient maintenant jusqu'à 360 px de large.
 
 LIMITES CONNUES
 • Durées : ordres de grandeur choisis à la main (src/content/durees.ts), pas des mesures.
-• Combats à faire seul : les fichiers du jeu ne les indiquent pas. 34 quêtes sont renseignées à la main, avec leur source.
+• Combats à faire seul : les fichiers du jeu ne les indiquent pas. 39 quêtes sont renseignées à la main, avec leur source.
   Les autres affichent « non renseigné ».
 • Conditions : 87,5 % des quêtes sont entièrement comprises. Codes sans explication connue : Sc, BT, Sv, Nf (docs/rapport-conditions.md).
 • 76 donjons n'ont pas de succès « terminé » dans les fichiers : l'appli ne peut pas savoir s'ils ont déjà été faits.

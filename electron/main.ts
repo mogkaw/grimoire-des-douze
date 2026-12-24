@@ -4,7 +4,7 @@
 // Test simple : tout doit marcher pareil sur un PC où Dofus n'est pas installé.
 // Deux accès à Internet seulement, sur les releases GitHub du projet : la base de données et la mise à jour de l'appli.
 
-import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, net, shell } from 'electron';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { autoUpdater } from 'electron-updater';
@@ -142,7 +142,8 @@ else {
     saves = new SaveBox(user('sauvegardes'));
     // Pour les essais seulement : une base servie par ce PC à la place de celle de GitHub
     const essai = app.isPackaged ? undefined : process.env.GRIMOIRE_BASE_ESSAI;
-    base = new BaseBox(user('base'), inApp('data', 'game-data.json'), essai ? (u, i) => fetch(u.replace(BASE_URL, essai), i) : undefined);
+    // net.fetch et non fetch : il lit les certificats de Windows. Sans cela, un antivirus qui inspecte les connexions (Avast…) bloque tout.
+    base = new BaseBox(user('base'), inApp('data', 'game-data.json'), (u, i) => net.fetch(essai ? u.replace(BASE_URL, essai) : u, i));
     createWindow();
     // Mise à jour automatique de l'appli depuis les releases du projet (jamais la release de données)
     if (app.isPackaged) autoUpdater.checkForUpdatesAndNotify().catch(() => undefined);

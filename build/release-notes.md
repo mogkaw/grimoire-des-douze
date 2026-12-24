@@ -10,6 +10,7 @@ Le Grimoire devient ton copilote de session. Tu dis combien de temps tu as, qui 
 
 **Bon à savoir**
 - Tes personnages de la version précédente sont repris automatiquement.
+- Au tout premier lancement, ton antivirus peut examiner l'appli pendant une vingtaine de secondes. Avec Avast, une fenêtre peut même s'ouvrir puis se refermer : attends, l'appli s'ouvre juste après.
 - Les durées sont des estimations. Le chronomètre les corrige peu à peu.
 - « À vérifier en jeu » veut dire que l'appli ne sait pas lire cette condition.
 - L'appli ne lit rien dans le jeu et ne lui envoie rien. Elle ne te demandera jamais ton identifiant Ankama.
